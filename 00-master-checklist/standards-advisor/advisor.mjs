@@ -113,6 +113,20 @@ export function preflight({requested, answers, forecast, reply}) {
   return result
 }
 
+// Keep the decision out of its own input set, even when source rows are in file order.
+export function releaseOrder(ids) {
+  const input = [...ids]
+  const seen = new Set()
+  for (const id of input) {
+    assert(catalog.has(id), 'Unknown control '+id)
+    assert(!seen.has(id), 'Duplicate control '+id)
+    seen.add(id)
+  }
+  const missing = [...catalog.keys()].filter(id => !seen.has(id))
+  assert(!missing.length, 'Missing controls '+missing.join(', '))
+  return [...input.filter(id => id !== 'N038'), 'N038']
+}
+
 function scope(p){
   assert(text(p.name) && text(p.brief) && p.profiles?.length,'Provide name, brief and profiles')
   for(const name of p.profiles) assert(profiles.has(name),'Unknown profile '+name+' (use the profiles command)')
@@ -133,7 +147,9 @@ function scope(p){
       Object.assign(rows.get(id),{scope:group.scope,reason,owner:group.owner||'',trigger:group.trigger||''})
     }
   }
-  return [...rows.values()]
+  assert(p.fullScope === undefined || typeof p.fullScope === 'boolean', 'fullScope must be boolean')
+  if (p.fullScope) releaseOrder(selected)
+  return releaseOrder(rows.keys()).map(id => rows.get(id))
 }
 
 function drift(p,project){
@@ -199,7 +215,11 @@ async function pack(p,out,excel){
     (p.instructions||'Confirm build commands and architectural constraints before implementation.')+
     '\n\n## Implementation scope\n\nUse docs/production-readiness/checklist.md for the full mapping. Resolve CONFIRM entries before release. Preserve business invariants and test the affected failure paths.\n\n'+
     rows.filter(r=>r.scope==='NOW').map(r=>'- '+r.id+' '+r.title+' ('+r.priority+') — '+r.reason).join('\n'))
-  add('docs/production-readiness/checklist.md','# '+p.name+' review scope\n\n'+table(['ID','Check','Section','Phase','Priority','Scope','Owner','Reason','Trigger'],rows.map(r=>[r.id,r.title,r.code,r.phase,r.priority,r.scope,r.owner,r.reason,r.trigger])))
+  const explicitCount = (p.scope || []).reduce((n,group) => n+group.ids.length,0)
+  const coverage = explicitCount+' of '+rows.length+' controls explicitly scoped. '+
+    (explicitCount===rows.length ? 'Evidence still requires review.' : 'Draft only. Omitted controls remain pending as CONFIRM.')
+  add('docs/production-readiness/checklist.md','# '+p.name+' review scope\n\n'+coverage+
+    '\n\nCheck scope, evidence, exceptions and rollout first. Record the decision, then verify N038 last, excluded from inputs.\n\n'+table(['ID','Check','Section','Phase','Priority','Scope','Owner','Reason','Trigger'],rows.map(r=>[r.id,r.title,r.code,r.phase,r.priority,r.scope,r.owner,r.reason,r.trigger])))
   for(const [key,body] of Object.entries(p.documents||{})){
     assert(Object.hasOwn(destinations,key)&&text(body),'Unknown or empty document '+key)
     add('docs/'+destinations[key]+'.md','# '+destinations[key].split('/')[1].replaceAll('-',' ')+'\n\n'+body)

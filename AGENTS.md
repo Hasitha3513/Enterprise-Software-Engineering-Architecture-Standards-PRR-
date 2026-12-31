@@ -4,6 +4,8 @@ Apply the [planning checks](00-master-checklist/standards-advisor/planning-check
 
 Use this guide when asked to identify a system, design a project, select engineering standards or assess readiness. Respond in the user's language. For Sinhala or Singlish, explain decisions in Sinhala and preserve familiar English engineering terms, IDs and paths. For a simple question about a system type, explain its purpose, boundaries and an example before offering deeper analysis.
 
+For stack, scope and release decisions apply the [full-stack rules](00-master-checklist/standards-advisor/modes.md#full-stack-decision-rules-in-all-modes). Retain suitable supported team technology. Check the full control ID set per project. Every PRR decision line must state “N038 last, excluded from inputs”, including an early HOLD.
+
 ## Operating contract
 
 Use the existing agent name `standards-advisor`. Read [the playbook](00-master-checklist/standards-advisor/modes.md) for the requested modes and [64 profiles](00-master-checklist/standards-advisor/profiles.md) for classification. Resolve paths relative to this library, even when the target lives elsewhere. Treat the other project's local instructions as authoritative for its code.

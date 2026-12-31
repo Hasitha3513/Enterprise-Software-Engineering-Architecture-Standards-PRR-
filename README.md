@@ -12,6 +12,8 @@ The [64 system profiles](00-master-checklist/standards-advisor/profiles.md) and 
 
 [PRR](https://github.com/Hasitha3513/Enterprise-Software-Engineering-Architecture-Standards-PRR-) is the baseline. [ERP](https://github.com/Hasitha3513/ERP-Standard) and [SaaS](https://github.com/Hasitha3513/SAAS-Standards) are independent, optional references. [SaaS stays off by default](00-master-checklist/standards-advisor/references.md).
 
+The [64 × 125 applicability report](00-master-checklist/standards-advisor/control-matrix/README.md) covers all 8,000 scope decisions, stack choices and release rehearsals.
+
 See the [64 × 12 live test report](00-master-checklist/standards-advisor/matrix/README.md) for all 768 planning responses, missing-case checks and an offline verifier.
 
 Review the [planning checks and batch validation command](00-master-checklist/standards-advisor/planning-checks.md) and the [64-profile live retest](00-master-checklist/standards-advisor/planning-retest.md) for examples of incomplete requests, decision thresholds and offline policies.

@@ -4,9 +4,17 @@ Use **standards-advisor** in a Codex chat. It works on request. The agent interp
 
 [Upgrade report](validation-report.md) · [Agent definition](standards-advisor.toml) · [Instructions](../../AGENTS.md) · [64 profiles](profiles.md) · [12 modes and 47 capabilities](modes.md) · [Reference policy](references.md) · [125 controls](../control-directory.md)
 
+The [64 × 125 applicability report](control-matrix/README.md) covers all 8,000 scope decisions, stack choices and release rehearsals.
+
 See the [64 × 12 live test report](matrix/README.md) for all 768 planning responses, missing-case checks and an offline verifier.
 
 Review the [planning checks and batch validation command](planning-checks.md) and the [64-profile live retest](planning-retest.md) for examples of incomplete requests, decision thresholds and offline policies.
+
+## Full-stack support
+
+Use DISCOVERY through PRR for client and server design, data and API boundaries, security, deployment, testing and production review. These are advisory workflows. The installed agent is read-only by default and can prepare requested planning artifacts. It does not write application features or operate production environments.
+
+For a complete project checklist request explicit scope for every ID and set `fullScope` to true in a pack manifest. This validates coverage before export. An explicit CONFIRM is outstanding work. When a team has no supported stack, compare storage choices independently of web frameworks and record a deciding constraint or test.
 
 ## Example requests
 
@@ -58,7 +66,8 @@ NODE="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/no
 | --- | --- |
 | name, brief, profiles | Project name, facts and exact profile names from the profiles command. The first is primary. |
 | references | Independent erp and saas objects with a Boolean use flag and a reason. An omitted flag group leaves the source off. This records an advisor decision and performs no network access. |
-| scope | Groups with ids as strings, scope, reason, owner for NOW or LATER and a trigger for LATER or N/A. Omitted controls become CONFIRM. Unknown and repeated IDs are rejected. |
+| fullScope | Set to true for a full assessment. Rejects missing IDs before writing anything. Explicit CONFIRM remains unresolved. N038 is the final Markdown entry. Workbook rows retain source order. |
+| scope | Groups with ids as strings, scope, reason, owner for NOW or LATER and a trigger for LATER or N/A. Drafts mark omitted controls CONFIRM and display the explicit count. Unknown and repeated IDs are rejected. |
 | instructions | Project-specific rules, allowed commands, boundaries, forbidden patterns and definition of done in Markdown. |
 | documents | Optional Markdown by supported key. Provide original content for each requested deliverable. Mermaid diagrams belong in fenced mermaid blocks. |
 | trace | Rows with requirement, module, controls, test, expected and optional evidence. Generated test results start UNKNOWN. |

@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
-import { pack, drift, profiles, preflight } from './advisor.mjs'
+import { pack, drift, profiles, preflight, releaseOrder } from './advisor.mjs'
 import {validateSnapshot,describeClauses} from './continuity.mjs'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
@@ -46,6 +46,10 @@ try{
   assert.equal(incomplete.labels.length,3)
   assert.equal(preflight({...batch,reply:'OK'}).reply,'OK')
   console.log('Passed missing, malformed, already labeled and repeated preflight checks.')
+  const fullStackRules=fs.readFileSync(path.join(here,'modes.md'),'utf8').split('### Full-stack decision rules')[1].split('## DISCOVERY')[0]
+  const shared=fullStackRules.split('\n').filter(line=>line.startsWith('- '))
+  assert.equal(shared.length,3)
+  for(const rule of shared) assert(agent.includes(rule))
   const names=[...profiles.keys()]
   assert.equal(names.length,64)
   const proposal={id:'A',topic:'stock',status:'PROPOSED',date:'2026-12-01',owner:'Lead',source:'Fixture',decision:'Branch ledger'}
@@ -83,13 +87,26 @@ try{
   assert.match(register,/PARTIAL.*Gateway \[N\/A\]/)
   console.log('Passed continuity, supersession, interview and partial control checks.')
   save(example)
-  const pack=['pack',json,out]
-  await run(process.argv.includes('--excel')?[...pack,'--excel']:pack)
+  const packArgs=['pack',json,out]
+  await run(process.argv.includes('--excel')?[...packArgs,'--excel']:packArgs)
   assert(fs.existsSync(path.join(out,'AGENTS.md')))
   assert.match(await run(['drift',json,out]),/MATCH/)
   const check=fs.readFileSync(path.join(out,'docs/production-readiness/checklist.md'),'utf8')
   assert.equal(check.match(/ \| CONFIRM \|/g).length,114)
-  await run(pack,true)
+  assert.match(check,/11 of 125 controls explicitly scoped/)
+  const ids=[...check.matchAll(/^\| (\d+\.\d+|N\d{3}) \|/gm)].map(m=>m[1])
+  assert.equal(ids.at(-1),'N038')
+  assert.equal(ids.length,125)
+  assert.deepEqual(releaseOrder(['N038',...ids.slice(0,-1)]),ids)
+  assert.throws(()=>releaseOrder(ids.slice(1)),/Missing controls/)
+  assert.throws(()=>releaseOrder([...ids,'N038']),/Duplicate control/)
+  assert.throws(()=>releaseOrder([...ids,'N999']),/Unknown control/)
+  const full=path.join(tmp,'full')
+  await assert.rejects(pack({...example,fullScope:true},full),/Missing controls/)
+  await pack({...example,fullScope:true,scope:[{scope:'CONFIRM',ids,reason:'Synthetic coverage test'}]},full)
+  assert.match(fs.readFileSync(path.join(full,'docs/production-readiness/checklist.md'),'utf8'),/125 of 125 controls explicitly scoped/)
+  console.log('Passed explicit coverage, gate ordering and shared stack rule checks.')
+  await run(packArgs,true)
   const file=path.join(out,'docs/database/schema-design.md')
   fs.writeFileSync(file,'Changed')
   assert.match(await run(['drift',json,out]),/REVIEW/)

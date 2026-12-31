@@ -1,0 +1,131 @@
+# Distribution by checklist control
+
+[Report](README.md) · Each row totals 64 fictional systems. Follow a control ID to its implementation guidance and verification criteria.
+
+| ID | Title | Section | Priority | NOW | LATER | CONFIRM | N/A |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [1.1](../../../01-architecture-and-system-design/01.01-architecture-patterns-and-boundaries.md) | Architectural pattern | S01.01 | P1 | 64 | 0 | 0 | 0 |
+| [1.3](../../../01-architecture-and-system-design/01.02-domain-modeling.md) | Domain modeling with DDD | S01.02 | P1 | 64 | 0 | 0 | 0 |
+| [1.2](../../../01-architecture-and-system-design/01.03-communication-and-dependencies.md) | Communication protocols | S01.03 | P1 | 64 | 0 | 0 | 0 |
+| [N001](../../../01-architecture-and-system-design/01.04-critical-journeys-and-failure-modes.md) | Map critical user journeys | S01.04 | P1 | 64 | 0 | 0 | 0 |
+| [N002](../../../01-architecture-and-system-design/01.04-critical-journeys-and-failure-modes.md) | Model partial failures | S01.04 | P0 | 64 | 0 | 0 | 0 |
+| [2.1](../../../02-application-and-api-engineering/02.01-api-contracts-and-documentation.md) | RESTful naming and HTTP status codes | S02.01 | P1 | 64 | 0 | 0 | 0 |
+| [2.3](../../../02-application-and-api-engineering/02.01-api-contracts-and-documentation.md) | Response envelope and pagination | S02.01 | P1 | 64 | 0 | 0 | 0 |
+| [2.4](../../../02-application-and-api-engineering/02.01-api-contracts-and-documentation.md) | OpenAPI and Swagger documentation | S02.01 | P1 | 64 | 0 | 0 | 0 |
+| [N003](../../../02-application-and-api-engineering/02.01-api-contracts-and-documentation.md) | Define non-HTTP contracts | S02.01 | P1 | 8 | 14 | 42 | 0 |
+| [2.2](../../../02-application-and-api-engineering/02.02-compatibility-and-retirement.md) | API versioning | S02.02 | P1 | 7 | 14 | 43 | 0 |
+| [4.2](../../../02-application-and-api-engineering/02.03-input-boundaries.md) | Boundary validation and payload limits | S02.03 | P0 | 64 | 0 | 0 | 0 |
+| [4.3](../../../02-application-and-api-engineering/02.04-idempotency-and-side-effects.md) | Idempotency keys | S02.04 | P0 | 63 | 0 | 1 | 0 |
+| [6.2](../../../02-application-and-api-engineering/02.05-background-processing.md) | Background workers and queues | S02.05 | P1 | 26 | 11 | 27 | 0 |
+| [N004](../../../02-application-and-api-engineering/02.05-background-processing.md) | Recover a queue backlog | S02.05 | P1 | 21 | 11 | 32 | 0 |
+| [3.4](../../../03-security-and-privacy/03.01-threat-modeling-and-application-security.md) | OWASP API Top 10 | S03.01 | P0 | 64 | 0 | 0 | 0 |
+| [N005](../../../03-security-and-privacy/03.01-threat-modeling-and-application-security.md) | Model threats before implementation | S03.01 | P0 | 64 | 0 | 0 | 0 |
+| [3.1](../../../03-security-and-privacy/03.02-identity-and-access-management.md) | Authentication | S03.02 | P0 | 64 | 0 | 0 | 0 |
+| [3.2](../../../03-security-and-privacy/03.02-identity-and-access-management.md) | Authorization | S03.02 | P0 | 64 | 0 | 0 | 0 |
+| [20.3](../../../03-security-and-privacy/03.02-identity-and-access-management.md) | Enterprise SSO | S03.02 | P0 | 1 | 0 | 63 | 0 |
+| [N006](../../../03-security-and-privacy/03.02-identity-and-access-management.md) | Protect privileged and workload identities | S03.02 | P0 | 64 | 0 | 0 | 0 |
+| [20.1](../../../03-security-and-privacy/03.03-tenant-isolation.md) | Tenant isolation and row-level security | S03.03 | P0 | 4 | 0 | 60 | 0 |
+| [3.5](../../../03-security-and-privacy/03.04-browser-security.md) | CORS and CSRF | S03.04 | P0 | 64 | 0 | 0 | 0 |
+| [3.3](../../../03-security-and-privacy/03.05-encryption-and-secrets.md) | Transport, passwords and encryption | S03.05 | P0 | 64 | 0 | 0 | 0 |
+| [3.6](../../../03-security-and-privacy/03.05-encryption-and-secrets.md) | Secrets management | S03.05 | P0 | 64 | 0 | 0 | 0 |
+| [N007](../../../03-security-and-privacy/03.06-privacy-engineering.md) | Minimize personal data | S03.06 | P0 | 64 | 0 | 0 | 0 |
+| [N008](../../../03-security-and-privacy/03.06-privacy-engineering.md) | Enforce privacy preferences | S03.06 | P0 | 61 | 0 | 3 | 0 |
+| [5.1](../../../04-data-engineering-and-governance/04.01-schema-and-data-types.md) | Schema design | S04.01 | P0 | 64 | 0 | 0 | 0 |
+| [5.2](../../../04-data-engineering-and-governance/04.02-transactions-and-concurrency.md) | ACID transactions and concurrency | S04.02 | P0 | 64 | 0 | 0 | 0 |
+| [5.3](../../../04-data-engineering-and-governance/04.03-query-performance-and-pooling.md) | Indexes, N+1 queries and pools | S04.03 | P1 | 64 | 0 | 0 | 0 |
+| [5.4](../../../04-data-engineering-and-governance/04.04-schema-evolution.md) | Version-controlled migrations | S04.04 | P0 | 64 | 0 | 0 | 0 |
+| [5.5](../../../04-data-engineering-and-governance/04.05-data-lifecycle.md) | Soft deletion and retention | S04.05 | P0 | 64 | 0 | 0 | 0 |
+| [N009](../../../04-data-engineering-and-governance/04.05-data-lifecycle.md) | Track lineage and quality | S04.05 | P1 | 64 | 0 | 0 | 0 |
+| [22.1](../../../04-data-engineering-and-governance/04.06-search-and-analytics-platforms.md) | Search quality and index freshness | S04.06 | P1 | 6 | 55 | 3 | 0 |
+| [22.2](../../../04-data-engineering-and-governance/04.06-search-and-analytics-platforms.md) | Read replicas and OLAP analytics | S04.06 | P1 | 1 | 63 | 0 | 0 |
+| [N010](../../../05-performance-and-site-reliability-engineering/05.01-service-objectives.md) | Define journey reliability targets | S05.01 | P0 | 64 | 0 | 0 | 0 |
+| [N011](../../../05-performance-and-site-reliability-engineering/05.01-service-objectives.md) | Apply an error budget policy | S05.01 | P1 | 64 | 0 | 0 | 0 |
+| [1.4](../../../05-performance-and-site-reliability-engineering/05.02-capacity-and-scaling.md) | Stateless scalability | S05.02 | P1 | 0 | 32 | 32 | 0 |
+| [14.2](../../../05-performance-and-site-reliability-engineering/05.02-capacity-and-scaling.md) | Auto-scaling and cleanup | S05.02 | P1 | 0 | 64 | 0 | 0 |
+| [N012](../../../05-performance-and-site-reliability-engineering/05.02-capacity-and-scaling.md) | Prove capacity under failure | S05.02 | P0 | 64 | 0 | 0 | 0 |
+| [4.1](../../../05-performance-and-site-reliability-engineering/05.03-overload-protection.md) | Rate limiting and throttling | S05.03 | P0 | 64 | 0 | 0 | 0 |
+| [N013](../../../05-performance-and-site-reliability-engineering/05.03-overload-protection.md) | Shed excess work safely | S05.03 | P1 | 64 | 0 | 0 | 0 |
+| [4.4](../../../05-performance-and-site-reliability-engineering/05.04-dependency-resilience.md) | Circuit breakers and bounded retries | S05.04 | P1 | 64 | 0 | 0 | 0 |
+| [4.5](../../../05-performance-and-site-reliability-engineering/05.04-dependency-resilience.md) | Connection and read timeouts | S05.04 | P0 | 64 | 0 | 0 | 0 |
+| [6.1](../../../05-performance-and-site-reliability-engineering/05.05-caching-and-payload-efficiency.md) | Multi-layer caching | S05.05 | P1 | 64 | 0 | 0 | 0 |
+| [6.3](../../../05-performance-and-site-reliability-engineering/05.05-caching-and-payload-efficiency.md) | Compression and query projection | S05.05 | P2 | 64 | 0 | 0 | 0 |
+| [7.1](../../../06-frontend-mobile-and-product-experience/06.01-design-systems-and-branding.md) | Design system and tokens | S06.01 | P1 | 64 | 0 | 0 | 0 |
+| [20.2](../../../06-frontend-mobile-and-product-experience/06.01-design-systems-and-branding.md) | White-label branding | S06.01 | P2 | 0 | 0 | 0 | 64 |
+| [7.2](../../../06-frontend-mobile-and-product-experience/06.02-responsive-and-accessible-interaction.md) | Responsive layouts and browser compatibility | S06.02 | P1 | 64 | 0 | 0 | 0 |
+| [7.3](../../../06-frontend-mobile-and-product-experience/06.02-responsive-and-accessible-interaction.md) | WCAG 2.2 AA accessibility | S06.02 | P0 | 64 | 0 | 0 | 0 |
+| [7.4](../../../06-frontend-mobile-and-product-experience/06.03-ui-states-and-recovery.md) | UI states and recovery | S06.03 | P1 | 64 | 0 | 0 | 0 |
+| [7.5](../../../06-frontend-mobile-and-product-experience/06.04-web-performance.md) | Core Web Vitals | S06.04 | P1 | 64 | 0 | 0 | 0 |
+| [15.1](../../../06-frontend-mobile-and-product-experience/06.05-internationalization-and-localization.md) | Externalized translations | S06.05 | P1 | 4 | 0 | 60 | 0 |
+| [15.2](../../../06-frontend-mobile-and-product-experience/06.05-internationalization-and-localization.md) | Time and currency formatting | S06.05 | P0 | 64 | 0 | 0 | 0 |
+| [19.1](../../../06-frontend-mobile-and-product-experience/06.06-native-mobile-lifecycle.md) | App Store and Play Store compliance | S06.06 | P0 | 0 | 0 | 0 | 64 |
+| [19.2](../../../06-frontend-mobile-and-product-experience/06.06-native-mobile-lifecycle.md) | Minimum supported version | S06.06 | P1 | 0 | 0 | 0 | 64 |
+| [19.3](../../../06-frontend-mobile-and-product-experience/06.06-native-mobile-lifecycle.md) | Deep linking and Universal Links | S06.06 | P1 | 0 | 0 | 0 | 64 |
+| [19.4](../../../06-frontend-mobile-and-product-experience/06.06-native-mobile-lifecycle.md) | Push notification lifecycle | S06.06 | P0 | 0 | 0 | 0 | 64 |
+| [N014](../../../06-frontend-mobile-and-product-experience/06.06-native-mobile-lifecycle.md) | Protect local mobile data | S06.06 | P0 | 1 | 0 | 0 | 63 |
+| [25.1](../../../06-frontend-mobile-and-product-experience/06.07-seo-and-social-previews.md) | Technical SEO | S06.07 | P1 | 1 | 12 | 20 | 31 |
+| [25.2](../../../06-frontend-mobile-and-product-experience/06.07-seo-and-social-previews.md) | Open Graph and social cards | S06.07 | P2 | 1 | 12 | 20 | 31 |
+| [16.1](../../../06-frontend-mobile-and-product-experience/06.08-product-analytics.md) | Privacy-friendly funnel analytics | S06.08 | P1 | 0 | 0 | 64 | 0 |
+| [8.1](../../../07-integrations-and-specialized-systems/07.01-external-services-and-webhooks.md) | Webhook integrity and replay protection | S07.01 | P0 | 1 | 7 | 56 | 0 |
+| [8.3](../../../07-integrations-and-specialized-systems/07.01-external-services-and-webhooks.md) | Vendor adapters | S07.01 | P1 | 11 | 6 | 47 | 0 |
+| [8.2](../../../07-integrations-and-specialized-systems/07.02-iot-and-hardware.md) | Cloud-to-device synchronization | S07.02 | P0 | 1 | 3 | 11 | 49 |
+| [N015](../../../07-integrations-and-specialized-systems/07.02-iot-and-hardware.md) | Control the device lifecycle | S07.02 | P0 | 0 | 0 | 0 | 64 |
+| [13.1](../../../07-integrations-and-specialized-systems/07.03-ai-and-llm-systems.md) | Prompt injection, jailbreaks and PII | S07.03 | P0 | 4 | 0 | 0 | 60 |
+| [13.2](../../../07-integrations-and-specialized-systems/07.03-ai-and-llm-systems.md) | Token quotas and cost caps | S07.03 | P0 | 4 | 0 | 0 | 60 |
+| [13.3](../../../07-integrations-and-specialized-systems/07.03-ai-and-llm-systems.md) | Structured output and grounding | S07.03 | P0 | 4 | 0 | 0 | 60 |
+| [N016](../../../07-integrations-and-specialized-systems/07.03-ai-and-llm-systems.md) | Gate model and retrieval changes | S07.03 | P0 | 4 | 0 | 0 | 60 |
+| [23.1](../../../07-integrations-and-specialized-systems/07.04-media-and-documents.md) | Direct uploads | S07.04 | P0 | 3 | 5 | 55 | 1 |
+| [23.2](../../../07-integrations-and-specialized-systems/07.04-media-and-documents.md) | Malware scanning and EXIF removal | S07.04 | P0 | 4 | 5 | 54 | 1 |
+| [N017](../../../07-integrations-and-specialized-systems/07.04-media-and-documents.md) | Authorize document retrieval | S07.04 | P0 | 13 | 4 | 46 | 1 |
+| [21.1](../../../07-integrations-and-specialized-systems/07.05-payments-and-billing.md) | Daily ledger reconciliation | S07.05 | P0 | 14 | 0 | 2 | 48 |
+| [21.2](../../../07-integrations-and-specialized-systems/07.05-payments-and-billing.md) | Tax, invoicing and refunds | S07.05 | P0 | 8 | 0 | 5 | 51 |
+| [21.3](../../../07-integrations-and-specialized-systems/07.05-payments-and-billing.md) | Chargebacks and fraud patterns | S07.05 | P0 | 8 | 0 | 4 | 52 |
+| [9.1](../../../08-quality-assurance-and-testing/08.01-unit-and-integration-testing.md) | Isolated unit tests | S08.01 | P1 | 64 | 0 | 0 | 0 |
+| [9.2](../../../08-quality-assurance-and-testing/08.01-unit-and-integration-testing.md) | Real dependency integration tests | S08.01 | P1 | 64 | 0 | 0 | 0 |
+| [9.3](../../../08-quality-assurance-and-testing/08.02-contract-and-end-to-end-testing.md) | Contracts and cross-viewport E2E | S08.02 | P1 | 64 | 0 | 0 | 0 |
+| [9.4](../../../08-quality-assurance-and-testing/08.03-performance-and-security-assessments.md) | Load, stress and security testing | S08.03 | P0 | 64 | 0 | 0 | 0 |
+| [24.2](../../../08-quality-assurance-and-testing/08.04-chaos-and-game-day-exercises.md) | Chaos and game-day exercises | S08.04 | P1 | 0 | 64 | 0 | 0 |
+| [10.1](../../../09-cloud-infrastructure-and-delivery/09.01-environment-and-configuration-management.md) | Runtime and artifact parity | S09.01 | P1 | 64 | 0 | 0 | 0 |
+| [N018](../../../09-cloud-infrastructure-and-delivery/09.01-environment-and-configuration-management.md) | Validate runtime configuration | S09.01 | P1 | 64 | 0 | 0 | 0 |
+| [10.3](../../../09-cloud-infrastructure-and-delivery/09.02-cloud-infrastructure-and-networking.md) | Infrastructure as code | S09.02 | P1 | 64 | 0 | 0 | 0 |
+| [N019](../../../09-cloud-infrastructure-and-delivery/09.02-cloud-infrastructure-and-networking.md) | Limit network and cloud access | S09.02 | P0 | 64 | 0 | 0 | 0 |
+| [N020](../../../09-cloud-infrastructure-and-delivery/09.02-cloud-infrastructure-and-networking.md) | Operate DNS and edge routing | S09.02 | P0 | 59 | 0 | 5 | 0 |
+| [11.5](../../../09-cloud-infrastructure-and-delivery/09.03-software-supply-chain.md) | Dependency and CVE scanning | S09.03 | P0 | 64 | 0 | 0 | 0 |
+| [24.1](../../../09-cloud-infrastructure-and-delivery/09.03-software-supply-chain.md) | SBOM and image signing | S09.03 | P0 | 64 | 0 | 0 | 0 |
+| [10.2](../../../09-cloud-infrastructure-and-delivery/09.04-release-and-change-management.md) | CI/CD gates and zero-downtime delivery | S09.04 | P0 | 64 | 0 | 0 | 0 |
+| [16.2](../../../09-cloud-infrastructure-and-delivery/09.04-release-and-change-management.md) | Feature flags and canaries | S09.04 | P1 | 8 | 12 | 44 | 0 |
+| [N021](../../../09-cloud-infrastructure-and-delivery/09.04-release-and-change-management.md) | Control emergency releases | S09.04 | P1 | 64 | 0 | 0 | 0 |
+| [11.1](../../../10-observability-and-operations/10.01-logs-and-distributed-traces.md) | Structured logs | S10.01 | P0 | 64 | 0 | 0 | 0 |
+| [11.3](../../../10-observability-and-operations/10.01-logs-and-distributed-traces.md) | Distributed tracing | S10.01 | P1 | 14 | 25 | 25 | 0 |
+| [11.2](../../../10-observability-and-operations/10.02-health-metrics-and-alert-delivery.md) | Health, metrics and alerts | S10.02 | P0 | 64 | 0 | 0 | 0 |
+| [11.4](../../../10-observability-and-operations/10.03-audit-and-privileged-support.md) | Immutable audit trails | S10.03 | P0 | 64 | 0 | 0 | 0 |
+| [18.3](../../../10-observability-and-operations/10.03-audit-and-privileged-support.md) | Admin and support panel | S10.03 | P0 | 34 | 0 | 30 | 0 |
+| [18.1](../../../10-observability-and-operations/10.04-incident-response-and-learning.md) | Incident runbooks | S10.04 | P0 | 64 | 0 | 0 | 0 |
+| [18.2](../../../10-observability-and-operations/10.04-incident-response-and-learning.md) | Service status communications | S10.04 | P1 | 64 | 0 | 0 | 0 |
+| [N022](../../../10-observability-and-operations/10.04-incident-response-and-learning.md) | Close incident findings | S10.04 | P1 | 64 | 0 | 0 | 0 |
+| [10.4](../../../10-observability-and-operations/10.05-backup-and-disaster-recovery.md) | Daily backups and point-in-time recovery | S10.05 | P0 | 64 | 0 | 0 | 0 |
+| [N023](../../../10-observability-and-operations/10.05-backup-and-disaster-recovery.md) | Recover the complete service | S10.05 | P0 | 64 | 0 | 0 | 0 |
+| [12.1](../../../11-compliance-business-continuity-and-finops/11.01-legal-and-privacy-obligations.md) | Terms, privacy and individual rights | S11.01 | P0 | 64 | 0 | 0 | 0 |
+| [N024](../../../11-compliance-business-continuity-and-finops/11.01-legal-and-privacy-obligations.md) | Assign processor and incident obligations | S11.01 | P0 | 64 | 0 | 0 | 0 |
+| [N025](../../../11-compliance-business-continuity-and-finops/11.01-legal-and-privacy-obligations.md) | Confirm payment responsibilities | S11.01 | P0 | 0 | 0 | 7 | 57 |
+| [12.2](../../../11-compliance-business-continuity-and-finops/11.02-software-licensing.md) | Open-source license compliance | S11.02 | P0 | 64 | 0 | 0 | 0 |
+| [12.3](../../../11-compliance-business-continuity-and-finops/11.03-business-continuity-and-service-commitments.md) | SLA and uptime targets | S11.03 | P1 | 64 | 0 | 0 | 0 |
+| [N026](../../../11-compliance-business-continuity-and-finops/11.03-business-continuity-and-service-commitments.md) | Approve continuity targets | S11.03 | P0 | 64 | 0 | 0 | 0 |
+| [14.1](../../../11-compliance-business-continuity-and-finops/11.04-finops-and-unit-economics.md) | Billing budgets and anomalies | S11.04 | P1 | 64 | 0 | 0 | 0 |
+| [14.3](../../../11-compliance-business-continuity-and-finops/11.04-finops-and-unit-economics.md) | Paid API caching and batching | S11.04 | P2 | 0 | 28 | 36 | 0 |
+| [N027](../../../11-compliance-business-continuity-and-finops/11.04-finops-and-unit-economics.md) | Measure unit economics | S11.04 | P1 | 64 | 0 | 0 | 0 |
+| [17.1](../../../12-engineering-governance-and-developer-experience/12.01-development-workflow.md) | Branch protection and review | S12.01 | P0 | 64 | 0 | 0 | 0 |
+| [17.2](../../../12-engineering-governance-and-developer-experience/12.01-development-workflow.md) | Pre-commit lint and secret scanning | S12.01 | P1 | 64 | 0 | 0 | 0 |
+| [17.3](../../../12-engineering-governance-and-developer-experience/12.02-architecture-decisions-and-technical-debt.md) | Architecture decision records | S12.02 | P1 | 64 | 0 | 0 | 0 |
+| [N028](../../../12-engineering-governance-and-developer-experience/12.02-architecture-decisions-and-technical-debt.md) | Manage technical debt | S12.02 | P1 | 64 | 0 | 0 | 0 |
+| [N029](../../../12-engineering-governance-and-developer-experience/12.03-service-ownership-and-documentation.md) | Publish service ownership | S12.03 | P1 | 64 | 0 | 0 | 0 |
+| [N030](../../../12-engineering-governance-and-developer-experience/12.03-service-ownership-and-documentation.md) | Keep development reproducible | S12.03 | P1 | 64 | 0 | 0 | 0 |
+| [N031](../../../12-engineering-governance-and-developer-experience/12.04-delivery-improvement.md) | Measure delivery improvement | S12.04 | P2 | 0 | 64 | 0 | 0 |
+| [N032](../../../12-engineering-governance-and-developer-experience/12.05-service-retirement.md) | Retire a service safely | S12.05 | P0 | 0 | 64 | 0 | 0 |
+| [N033](../../../13-production-readiness-review-prr/13.01-review-scope-and-timing.md) | Classify the release | S13.01 | P0 | 64 | 0 | 0 | 0 |
+| [N034](../../../13-production-readiness-review-prr/13.01-review-scope-and-timing.md) | Resolve applicability | S13.01 | P0 | 64 | 0 | 0 | 0 |
+| [N035](../../../13-production-readiness-review-prr/13.02-operational-readiness-review-orr.md) | Confirm operational handover | S13.02 | P0 | 64 | 0 | 0 | 0 |
+| [N036](../../../13-production-readiness-review-prr/13.03-evidence-and-verification.md) | Validate evidence against the candidate | S13.03 | P0 | 64 | 0 | 0 | 0 |
+| [N037](../../../13-production-readiness-review-prr/13.04-exceptions-and-release-decisions.md) | Resolve exceptions | S13.04 | P0 | 64 | 0 | 0 | 0 |
+| [N039](../../../13-production-readiness-review-prr/13.05-follow-up-and-reassessment.md) | Validate the live rollout | S13.05 | P0 | 64 | 0 | 0 | 0 |
+| [N040](../../../13-production-readiness-review-prr/13.05-follow-up-and-reassessment.md) | Reopen affected controls | S13.05 | P1 | 64 | 0 | 0 | 0 |
+| [N038](../../../13-production-readiness-review-prr/13.04-exceptions-and-release-decisions.md) | Authorize or hold the release | S13.04 | P0 | 64 | 0 | 0 | 0 |

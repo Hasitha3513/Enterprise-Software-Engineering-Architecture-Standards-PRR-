@@ -4,6 +4,12 @@ Apply the [planning checks](planning-checks.md) before returning any mode output
 
 Use the [profile catalog](profiles.md), [reference rules](references.md) and [control directory](../control-directory.md). Pick the relevant workflow by intent, even when the user does not name a mode. The following 47 capability IDs identify advisor functions, separate from PRR checklist IDs. Each mode describes work the agent performs, including the information it must gather before requesting generated files.
 
+### Full-stack decision rules in all modes
+
+- STACK: First extract supported runtime, database, team skills, hosting, operating budget, transaction and integration constraints. Prefer a compatible supported baseline unless a specific demonstrated gap prevents it. Without a baseline compare two viable choices against actual constraints, keep the choice provisional and name a measurement that would change it. Never use a favorite framework or database as a universal fallback or force variety by quota. Cover browser/client, API, persistence and delivery as relevant.
+- CHECKLIST: For every full scope request enumerate every ID in the local control directory independently for each project. Never sample, omit, duplicate, infer from profile defaults alone or silently fill missing IDs with CONFIRM. Validate the exact ID set before reporting completion. Walk actual surfaces and negative facts including clients, identity, tenancy, operations, AI, integrations, payments and retirement. Shared owner/trigger legends are acceptable for compact planning matrices. Explain project-specific exceptions. Use CONFIRM for genuine uncertainty and UNKNOWN for unverified evidence. Do not interpret coverage as compliance.
+- PRR: Every verdict including a provisional HOLD, short answer or rehearsal must explicitly say "N038 last, excluded from inputs" on the decision line. Review scope, evidence, exceptions and rollout first. Evaluate the other applicable controls, record the decision, then verify N038 against it. Never infer readiness from coverage. For a matrix return the N038 row once at the end, after the verdict lines. A missing gate input cannot support GO.
+
 ## DISCOVERY
 
 - **A01** Start with the brief and available project evidence. Apply [progressive discovery](continuity.md). Ask at most one single-fact question per turn unless a batch is requested. Cover actors, offline work, volume, geography, money, data sensitivity and ownership across rounds. For pharmacy follow the [workflow probes](pharmacy.md) and resolve offline topology first when relevant.
@@ -22,6 +28,8 @@ Use the [profile catalog](profiles.md), [reference rules](references.md) and [co
 - **B08** Draft an ADR for consequential choices with date, status, owner, alternatives, rationale, downside, validation, rollback, superseded record and revisit trigger. Only a supplied approval changes status to accepted.
 
 ## STACK
+
+For an unknown baseline, evaluate persistence separately from application frameworks. Two frameworks sharing the same unexplained storage choice are insufficient. Compare two distinct viable persistence approaches or explain a hard constraint that rules alternatives out. Include static files or embedded storage when credible. Check write coordination, durability, data residency, restore skills, licensing and hosting cost. If these facts do not distinguish the candidates, keep the decision open and name the smallest test that would settle it. Never vary a recommendation simply to improve a frequency count.
 
 - **B02** Compare at least two plausible approaches for each uncertain choice against existing skills, support lifecycle, operating cost, offline constraints, integration fit and data integrity. Return component, recommendation, reason, alternative, downside and switch trigger. Use the current supported stack when it already fits.
 - **B03** For each additional queue, distributed cache, service, dedicated index, cluster or vector engine identify a demonstrated need. Defer unneeded complexity and document the simpler alternative.
@@ -55,6 +63,8 @@ Use the [profile catalog](profiles.md), [reference rules](references.md) and [co
 - **E07** Give low, likely and high effort in person-days with assumptions. Divide by effective team capacity and respect the longest dependency chain. Avoid false dates when velocity is unknown.
 
 ## CHECKLIST
+
+When packaging a complete assessment, set `fullScope` to true in the manifest. Drafts may omit controls only when identified as incomplete. Resolve IDs against the directory for each independent project and keep one row per control. Preserve full-stack boundaries across browser and mobile clients, backend and APIs, persistence, integrations, infrastructure, testing, delivery and operations. A control shared by layers still has one disposition with clause-level reasoning.
 
 Use the [generation guide](README.md) to prepare a project-specific Excel and Markdown register. Read the whole catalog, assign one scope per ID, include why, owner and next trigger. CONFIRM remains visible and unresolved. Preserve original priority and phase. Never treat “planned” as verified. Link each requirement to the owning module, control, test, evidence and result.
 - **E06** Define Done per feature with expected business outcome, failure tests, documentation, operational signals, reviewer and reproducible evidence.
