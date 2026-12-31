@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
 import { pack, drift, profiles } from './advisor.mjs'
+import {validateSnapshot,describeClauses} from './continuity.mjs'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 const here=path.dirname(fileURLToPath(import.meta.url))
@@ -19,6 +20,40 @@ function save(p){fs.writeFileSync(json,JSON.stringify(p))}
 try{
   const names=[...profiles.keys()]
   assert.equal(names.length,64)
+  const proposal={id:'A',topic:'stock',status:'PROPOSED',date:'2026-12-01',owner:'Lead',source:'Fixture',decision:'Branch ledger'}
+  const approval={...proposal,id:'B',status:'APPROVED',resolves:'A',approver:'Test owner'}
+  const v1={projectId:'RX5',environment:'prototype',revision:1,decisions:[proposal],openQuestion:'LAN available?'}
+  const v2={...v1,revision:2,decisions:[proposal,approval]}
+  const resume=(s,prior)=>validateSnapshot(s,'RX5','prototype',prior)
+  assert.equal(resume(v1).active.length,0)
+  assert.equal(resume(v2,v1).active[0].id,'B')
+  assert.equal(resume(v2,v1).pending.length,0)
+  for(const diff of [{projectId:'Other'},{environment:'live'},{revision:1},{revision:4},
+    {decisions:[approval]},{openQuestion:'LAN? Tills?'},{decisions:[proposal,{...approval,approver:''}]}]){
+    assert.throws(()=>resume({...v2,...diff},v1))
+  }
+  const advance=record=>resume({...v2,revision:3,decisions:[...v2.decisions,record]},v2)
+  const changed={...approval,id:'C',decision:'Central ledger',resolves:undefined}
+  assert.equal(advance({...proposal,id:'D',decision:'Central ledger'}).active[0].id,'B')
+  assert.throws(()=>advance(changed))
+  assert.throws(()=>advance({...changed,supersedes:'B'}))
+  assert.equal(advance({...changed,supersedes:'B',migration:'Fence and reconcile'}).active[0].id,'C')
+  const mixed={scope:'NOW',ids:['21.1'],owner:'Finance',reason:'Cash only',clauses:[
+    {name:'Balance journals',scope:'NOW',reason:'Cash sales'},
+    {name:'Gateway',scope:'N/A',reason:'No processor',trigger:'Enable cards'}]}
+  assert.match(describeClauses(mixed),/PARTIAL.*NOW.*N\/A/)
+  assert.throws(()=>describeClauses({...mixed,scope:'N/A'}))
+  assert.throws(()=>describeClauses({...mixed,clauses:[mixed.clauses[0],mixed.clauses[0]]}))
+  assert.throws(()=>describeClauses({...mixed,clauses:[mixed.clauses[0],{...mixed.clauses[1],trigger:''}]}))
+  const resumed=path.join(tmp,'resumed')
+  save({...example,name:'Synthetic continuity fixture',projectId:'RX5',environment:'prototype',
+    snapshot:v2,previousSnapshot:v1,scope:[mixed],memory:{}})
+  await run(['pack',json,resumed,...(process.argv.includes('--excel')?['--excel']:[])])
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(resumed,'project-context/decisions.json'))),v2)
+  const register=fs.readFileSync(path.join(resumed,'docs/production-readiness/checklist.md'),'utf8')
+  assert.equal(register.match(/^\| 21\.1 \|/gm).length,1)
+  assert.match(register,/PARTIAL.*Gateway \[N\/A\]/)
+  console.log('Passed continuity, supersession, interview and partial control checks.')
   save(example)
   const pack=['pack',json,out]
   await run(process.argv.includes('--excel')?[...pack,'--excel']:pack)

@@ -72,3 +72,34 @@ Document keys are grouped by destination.
 The generator packages advisor-authored content. It does not infer project facts from JSON, run application code or certify results. The drift command tests literal assertions and prints MATCH, REVIEW or UNKNOWN. Investigate findings against the approved design before reporting architectural violations. The full REVIEW mode also inspects semantic changes that a string check cannot establish.
 
 The Excel copy retains the 125 source rows. Scope decisions appear in column N. NOW and CONFIRM remain Pending, while Later and N/A are excluded from progress. Do not remove unresolved checks to improve the percentage.
+
+## Continuing a review across chats
+
+Start with [decision continuity](continuity.md). For a pharmacy or dispensary use the [pharmacy supplement](pharmacy.md). See the [live retest](pharmacy-retest.md) for a worked example. The advisor uses explicitly supplied project records. It does not silently remember other conversations.
+
+For a new project pack, supply top-level `projectId`, `environment` and `snapshot`. A snapshot has the same projectId and environment, a positive integer revision, a decisions array and an optional openQuestion. For revision 2 and above, also supply `previousSnapshot` with the previous complete object. Previous decisions must be an unchanged prefix. Use an exact stable topic key throughout the project.
+
+Each decision needs id, topic, status (PROPOSED or APPROVED), date (YYYY-MM-DD), owner, source and decision text. Approval adds approver and can resolve a proposal by its ID in `resolves`. A replacement approval requires `supersedes` naming the active decision and a migration explanation. Supply a real approval source before marking an actual project record approved. To check a saved record from this directory run:
+
+```sh
+node advisor.mjs resume /path/to/decisions.json PROJECT_ID ENVIRONMENT /path/to/prior.json
+```
+
+The optional final path enables the consecutive revision and immutable history checks. Without a prior record, treat freshness as unverified. If the previous and current copies disagree, pause the affected decision. Never use unconfirmed project memory to override a signed ADR. The validator checks record structure, not whether an approval is genuine. It cannot detect a newer snapshot outside the supplied records.
+
+For mixed scope, include a single ID in the scope group. The following example keeps the daily balance in scope and excludes only remote settlement.
+
+```json
+{
+  "ids": ["21.1"],
+  "scope": "NOW",
+  "owner": "Finance",
+  "reason": "Cash only",
+  "clauses": [
+    {"name": "Daily balance", "scope": "NOW", "reason": "Cash ledger"},
+    {"name": "Gateway settlement", "scope": "N/A", "reason": "No processor", "trigger": "Add gateway"}
+  ]
+}
+```
+
+The generator validates the aggregate, keeps one control row and preserves clause notes in both Markdown and Excel. Resolve outstanding clauses before marking the row Done.

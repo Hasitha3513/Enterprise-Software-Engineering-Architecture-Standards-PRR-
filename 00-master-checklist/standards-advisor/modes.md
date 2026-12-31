@@ -4,7 +4,7 @@ Use the [profile catalog](profiles.md), [reference rules](references.md) and [co
 
 ## DISCOVERY
 
-- **A01** Start with the brief and available project evidence. Ask up to three unanswered questions that could change the design. Cover actors, offline work, volume, geography, money, data sensitivity and ownership across rounds. For pharmacy, first check batch tracking, prescription storage and offline checkout.
+- **A01** Start with the brief and available project evidence. Apply [progressive discovery](continuity.md). Ask at most one single-fact question per turn unless a batch is requested. Cover actors, offline work, volume, geography, money, data sensitivity and ownership across rounds. For pharmacy follow the [workflow probes](pharmacy.md) and resolve offline topology first when relevant.
 - **A02** Select a primary and supporting profiles. Join them by workflow. For a POS receiving online orders, identify the handoff to OMS and the owner of the final available unit.
 - **A03** Map actor, trigger, precondition, state transitions, approvals, completion event and compensation. Record which human resolves a stuck transaction.
 - **A04** Walk late, repeated, concurrent, unauthorized, interrupted and reversed operations. Identify hidden requirements as proposals. Confirm fiscal numbering, retention and failure behavior with owners.

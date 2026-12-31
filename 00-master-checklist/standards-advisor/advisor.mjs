@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
+import {validateSnapshot, describeClauses} from './continuity.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(here, '../..')
@@ -68,10 +69,11 @@ function scope(p){
     assert(['NOW','LATER','N/A','CONFIRM'].includes(group.scope) && text(group.reason) && group.ids?.length,'Invalid scope group')
     if(['LATER','N/A'].includes(group.scope)) assert(text(group.trigger),'Missing revisit trigger')
     if(['NOW','LATER'].includes(group.scope)) assert(text(group.owner),'Missing owner')
+    const reason = describeClauses(group)
     for(const id of group.ids){
       assert(rows.has(id) && !selected.has(id),'Unknown or repeated ID '+id)
       selected.add(id)
-      Object.assign(rows.get(id),{scope:group.scope,reason:group.reason,owner:group.owner||'',trigger:group.trigger||''})
+      Object.assign(rows.get(id),{scope:group.scope,reason,owner:group.owner||'',trigger:group.trigger||''})
     }
   }
   return [...rows.values()]
@@ -123,10 +125,20 @@ async function pack(p,out,excel){
   const profile='# '+p.name+'\n\n'+p.brief+'\n\n'+table(['Profile','Proposed failure test'],names.map(n=>[n,profiles.get(n).test]))+
     '\n\n'+table(['Reference','Scope','Reason'],refs)+'\n\n## Profile starting points\n\n'+candidates.map(k=>'- '+k+' '+files.get(k)).join('\n')
   add('project-context/project-profile.md',profile)
+  if(p.snapshot !== undefined || p.previousSnapshot !== undefined){
+    const current=validateSnapshot(p.snapshot,p.projectId,p.environment,p.previousSnapshot)
+    assert(p.snapshot.revision===1 || p.previousSnapshot,'Provide the previous snapshot when advancing')
+    add('project-context/decisions.json',JSON.stringify(p.snapshot,null,2))
+    add('project-context/decision-summary.md','# Decision baseline '+current.revision+'\n\n'+
+      table(['ID','Topic','Status','Decision','Source'],[...current.active,...current.pending].map(
+        r=>[r.id,r.topic,r.status,r.decision,r.source]))+
+      '\n\nNext clarification — '+(current.openQuestion||'None recorded'))
+  }
   const memory=['approved-decisions','technology-constraints','known-risks','current-progress','pending-decisions']
   for(const name of Object.keys(p.memory||{})) assert(memory.includes(name),'Unknown memory topic '+name)
   for(const name of memory) add('project-context/'+name+'.md','# '+name.replaceAll('-',' ')+'\n\n'+(p.memory?.[name]||'No records supplied.'))
   add('AGENTS.md','# '+p.name+'\n\n'+p.brief+'\n\nRead project-context/project-profile.md, approved decisions and constraints before proposing changes. Reconcile conflicts with the owner. Do not infer approval from a draft.\n\n'+
+    (p.snapshot?'Read project-context/decisions.json first. Verify project, environment and revision. Preserve approved authority and surface conflicts. Ask one unanswered fact at a time.\n\n':'')+
     (p.instructions||'Confirm build commands and architectural constraints before implementation.')+
     '\n\n## Implementation scope\n\nUse docs/production-readiness/checklist.md for the full mapping. Resolve CONFIRM entries before release. Preserve business invariants and test the affected failure paths.\n\n'+
     rows.filter(r=>r.scope==='NOW').map(r=>'- '+r.id+' '+r.title+' ('+r.priority+') — '+r.reason).join('\n'))
@@ -162,9 +174,13 @@ export {pack,drift,profiles}
 if (process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
 const [cmd,source,dest,flag]=process.argv.slice(2)
 if(cmd==='verify')console.log('64 profiles, 12 modes, 47 capabilities, 66 subsections and 125 controls verified.')
+else if(cmd==='resume'&&source&&dest&&flag){
+  const prior=process.argv[6]
+  console.log(JSON.stringify(validateSnapshot(JSON.parse(read(source)),dest,flag,prior?JSON.parse(read(prior)):undefined),null,2))
+}
 else if(cmd==='profiles')console.log([...profiles.keys()].join('\n'))
 else if(cmd==='pack'&&source&&dest&&(!flag||flag==='--excel'))await pack(JSON.parse(read(source)),path.resolve(dest),flag==='--excel')
 else if(cmd==='drift'&&source&&dest)console.log(drift(JSON.parse(read(source)),path.resolve(dest)))
-else throw Error('Use verify, profiles, pack manifest.json NEW_DIRECTORY [--excel], or drift manifest.json PROJECT_DIRECTORY')
+else throw Error('Use verify, profiles, resume decisions.json PROJECT ENV [prior.json], pack manifest.json NEW_DIRECTORY [--excel], or drift manifest.json PROJECT_DIRECTORY')
 
 }

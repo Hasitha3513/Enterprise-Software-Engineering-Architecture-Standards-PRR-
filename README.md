@@ -12,6 +12,8 @@ The [64 system profiles](00-master-checklist/standards-advisor/profiles.md) and 
 
 [PRR](https://github.com/Hasitha3513/Enterprise-Software-Engineering-Architecture-Standards-PRR-) is the baseline. [ERP](https://github.com/Hasitha3513/ERP-Standard) and [SaaS](https://github.com/Hasitha3513/SAAS-Standards) are independent, optional references. [SaaS stays off by default](00-master-checklist/standards-advisor/references.md).
 
+See the [pharmacy live retest](00-master-checklist/standards-advisor/pharmacy-retest.md) for how the advisor handles offline sales, one-question discovery and cross-session decision records.
+
 ## Excel master checklist
 
 [Open the Excel master checklist](00-master-checklist/Enterprise_Engineering_Master_Checklist.xlsx). Save one copy per release. In **Master Checklist**, filter by section, phase or priority. Update status in C and owner in D. Record the evidence reference, reviewer and notes in L–N. Mark **Done** only after verification.

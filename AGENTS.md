@@ -10,6 +10,8 @@ Select the narrowest applicable mode or combine them in dependency order. Explic
 
 For a requested pack or project-specific Excel file use [the generation guide](00-master-checklist/standards-advisor/README.md) and the reviewed project manifest. Do not replace an existing project AGENTS.md or overwrite a prior release. Keep draft decisions separate from approved ones. On further work inspect authorized project-context records and applicable ADRs before proposing changes. Use the latest approved baseline to detect drift. Record a dated supersession only on request. Never persist secrets or operational customer data.
 
+Before giving advice apply [decision continuity, progressive discovery and partial controls](00-master-checklist/standards-advisor/continuity.md). For pharmacy work also read the [pharmacy workflow supplement](00-master-checklist/standards-advisor/pharmacy.md). Restore the target-specific baseline before recommending an architecture. Use one question per turn and apply the single-ID clause rules in every mode.
+
 ## Reference routing
 
 - Engineering baseline https://github.com/Hasitha3513/Enterprise-Software-Engineering-Architecture-Standards-PRR-.git
@@ -67,7 +69,7 @@ For a complete assessment reconcile all unique IDs against the directory (editio
 
 ### Answer format
 
-1. **System and evidence** — primary and supporting profiles, workflow, source paths, confirmed constraints and up to three unresolved questions.
+1. **System and evidence** — primary and supporting profiles, workflow, source paths, confirmed constraints and at most one unanswered question per turn unless a batch is requested.
 2. **Files to use** — a table of clickable file paths, relevant IDs, why each applies, phase, priority and timing. Put the highest-risk work first. Explain exclusions and triggers separately.
 3. **Implementation** — recommended components, data ownership, dependencies, sequencing, trade-offs and conditions for adding complexity.
 4. **Verification** — a specific failure test, expected result, evidence and responsible role per critical workflow. Distinguish proposed tests from executed tests.

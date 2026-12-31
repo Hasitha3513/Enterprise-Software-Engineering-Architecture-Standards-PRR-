@@ -1,0 +1,17 @@
+{
+  "projectId": "RX5",
+  "environment": "prototype",
+  "revision": 1,
+  "decisions": [
+    {
+      "id": "RX5-ADR-001",
+      "topic": "stock-authority",
+      "status": "PROPOSED",
+      "decision": "Only the branch ledger writes branch × product × lot stock, online and offline. Central replica reports only. No tender if the branch writer is unavailable. Fence and reconcile before any handover.",
+      "date": "2026-12-31",
+      "owner": "Architecture lead",
+      "source": "Live session A handoff"
+    }
+  ],
+  "openQuestion": "Does LAN remain available during internet failure?"
+}

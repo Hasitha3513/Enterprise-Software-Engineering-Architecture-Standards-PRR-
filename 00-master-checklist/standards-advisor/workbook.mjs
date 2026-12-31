@@ -26,7 +26,8 @@ export async function build(project,items,dir){
   assert.equal(map.size,0)
   const status=r=>r.scope==='LATER'?'Later':r.scope==='N/A'?'N/A':'Pending'
   sheet.getRange('C2:D126').values=scopes.map(r=>[status(r),safe(r.owner)])
-  sheet.getRange('N2:N126').values=scopes.map(r=>[[r.scope,r.reason,r.trigger].filter(Boolean).join('\n')])
+  const notes=scopes.map(r=>[[r.scope,r.reason,r.trigger].filter(Boolean).join('\n')])
+  sheet.getRange('N2:N126').values=notes
   scopes.forEach((r,i)=>{
     const a=sheet.getRange('N'+(i+2))
     const height=24+15*Math.ceil((r.reason.length+r.trigger.length+10)/32)
@@ -49,6 +50,7 @@ export async function build(project,items,dir){
   const d=result.worksheets.getItem('Dashboard')
   for(let i=0;i<125;i++){
     assert.equal(actual[i][2],status(scopes[i]))
+    assert.equal(actual[i][13],notes[i][0])
     for(const col of [0,1,4,5,6,7,8,9,10])assert.equal(actual[i][col],rows[i][col])
   }
   const total=d.getRange('C6:K6').values[0]

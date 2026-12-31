@@ -54,7 +54,7 @@ The file codes are starting points for the distinctive workflow. The final colum
 | --- | --- | --- | --- |
 | Hospital management | Admissions, beds, transfers, discharge and department handoffs. Add Booking when slots are reserved. | S04.02 S03.06 S10.03 S10.05 | Race two admissions for one bed. Only one active assignment survives and staff can see the conflict. |
 | EMR / EHR | Longitudinal patient records, encounters, amendments and consent boundaries. | S03.02 S03.06 S04.05 S10.03 | Correct a signed entry. Preserve the original version, author and amendment time and restrict access to authorized staff. |
-| Pharmacy management | Inventory by batch, expiry, dispensing records, returns and tills. Add POS for checkout. | S04.01 S04.02 S06.05 S10.03 | Simulate a blocked batch at checkout. The sale cannot commit against it and the rejected action is traceable. |
+| Pharmacy management | Use the [pharmacy supplement](pharmacy.md) for lots, dispensing workflows, transfers, returns and tills. Add POS for checkout. | S04.01 S04.02 S06.05 S10.03 | Simulate a blocked batch at checkout. The sale cannot commit against it and the rejected action is traceable. |
 | Laboratory information system | Specimen identifiers, worklists, result revisions and reporting permissions. | S02.04 S03.02 S04.05 S10.03 | Replay a result for a mismatched identifier. Prevent attachment to the wrong record and route the exception to review. |
 
 ### 6. Finance
