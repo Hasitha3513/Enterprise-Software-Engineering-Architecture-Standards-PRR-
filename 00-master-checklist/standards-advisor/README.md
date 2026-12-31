@@ -4,6 +4,8 @@ Use **standards-advisor** in Codex from your target project. Ask for implementat
 
 [Full-stack report](full-stack-report.md) · [Original advisor report](validation-report.md) · [Agent definition](standards-advisor.toml) · [Instructions](../../AGENTS.md) · [64 profiles](profiles.md) · [32 modes and 47 advisory capabilities](modes.md) · [Reference policy](references.md) · [125 controls](../control-directory.md)
 
+See the [256,000-decision assessment](assessment/README.md) for the current agent and [scope and evidence safeguards](safeguards.md) for the revised input requirements.
+
 The [64 × 125 applicability report](control-matrix/README.md) covers all 8,000 scope decisions, stack choices and release rehearsals.
 
 See the [64 × 12 live test report](matrix/README.md) for all 768 planning responses, missing-case checks and an offline verifier.
@@ -64,6 +66,8 @@ node advisor.mjs pack examples/booking.json ./review-packs/booking-v1
 node advisor.mjs drift examples/booking.json ./review-packs/booking-v1
 ```
 
+Read the [evidence and scope safeguards](safeguards.md) before creating packs or claiming completion.
+
 For the optional progress check run `node advisor.mjs progress templates/progress.json`. The unfilled example deliberately exits 2. Record project, environment and revision on each result along with requirement, check, procedure, expected, observed, evidence and status. See [completion criteria](development/definition-of-done.md). Planning packs still initialize evidence as UNKNOWN.
 
 The Excel option uses the master workbook and the Codex desktop runtime with @oai/artifact-tool. The following commands target its Linux installation.
@@ -81,7 +85,7 @@ NODE="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/no
 | name, brief, profiles | Project name, facts and exact profile names from the profiles command. The first is primary. |
 | references | Independent erp and saas objects with a Boolean use flag and a reason. An omitted flag group leaves the source off. This records an advisor decision and performs no network access. |
 | fullScope | Set to true for a full assessment. Rejects missing IDs before writing anything. Explicit CONFIRM remains unresolved. N038 is the final Markdown entry. Workbook rows retain source order. |
-| scope | Groups with ids as strings, scope, reason, owner for NOW or LATER and a trigger for LATER or N/A. Drafts mark omitted controls CONFIRM and display the explicit count. Unknown and repeated IDs are rejected. |
+| scope | Groups with ids as strings, scope, reason, owner for NOW or LATER and a trigger for LATER or N/A. N/A needs fact and source at control and clause level. Drafts mark omitted controls CONFIRM and display the explicit count. Unknown and repeated IDs are rejected. |
 | instructions | Project-specific rules, allowed commands, boundaries, forbidden patterns and definition of done in Markdown. |
 | documents | Optional Markdown by supported key. Provide original content for each requested deliverable. Mermaid diagrams belong in fenced mermaid blocks. |
 | trace | Rows with requirement, module, controls, test, expected and optional evidence. Generated test results start UNKNOWN. |
@@ -124,7 +128,7 @@ For mixed scope, include a single ID in the scope group. The following example k
   "reason": "Cash only",
   "clauses": [
     {"name": "Daily balance", "scope": "NOW", "reason": "Cash ledger"},
-    {"name": "Gateway settlement", "scope": "N/A", "reason": "No processor", "trigger": "Add gateway"}
+    {"name": "Gateway settlement", "scope": "N/A", "reason": "No processor", "source": "Finance brief", "fact": "Cash only", "trigger": "Add gateway"}
   ]
 }
 ```

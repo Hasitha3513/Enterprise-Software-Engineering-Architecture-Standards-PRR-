@@ -1,7 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
-import { pack, drift, profiles, preflight, releaseOrder, advisoryModes, developmentModes, features, modeGuide, progress } from './advisor.mjs'
+import {storage} from "./safeguards.mjs"
+import { scope, pack, drift, profiles, preflight, releaseOrder, advisoryModes, developmentModes, features, modeGuide, progress } from './advisor.mjs'
 import {validateSnapshot,describeClauses} from './continuity.mjs'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
@@ -35,8 +36,18 @@ try{
       requirement:'R1',check,project:sample.project,revision:sample.revision,environment:sample.environment,
       procedure:'Synthetic record only',expected:'one event',observed:'one event',evidence:'fixture-only',status:'PASS'
     }))}
-  assert.equal(progress(record).complete,true)
-  const alter=change=>progress({...record,results:[record.results[0],{...record.results[1],...change}]})
+  const ledger=record.results.map(r=>({...r,reviewer:'Independent QA',run:'fixture-run'}))
+  assert.equal(progress(record).complete,false)
+  assert.equal(progress(record,ledger).complete,true)
+  assert.equal(progress(record,[...ledger,...ledger]).complete,false)
+  for(const change of [{expected:'two'},{observed:'two'},{revision:'different'},{reviewer:''},{run:''},{evidence:'missing://fixture'}]){
+    assert.equal(progress(record,ledger.map(r=>({...r,...change}))).complete,false)
+  }
+  for(const change of [{observed:'two'},{evidence:'missing://fixture'}]){
+    assert.equal(progress({...record,results:record.results.map(r=>({...r,...change}))},
+      ledger.map(r=>({...r,...change}))).complete,false)
+  }
+  const alter=change=>progress({...record,results:[record.results[0],{...record.results[1],...change}]},ledger)
   for(const change of [{project:'other'},{revision:'old'},{environment:'other'},{status:'SKIPPED'},
     {status:'UNKNOWN'},{evidence:''},{procedure:''},{expected:''},{observed:''}]) {
     assert.equal(alter(change).items[0].state,'UNVERIFIED')
@@ -68,8 +79,13 @@ try{
     'UNRESOLVED | 280 | missing', 'UNRESOLVED | 28 | ']) {
     const result=preflight({...missing,reply})
     assert.deepEqual(result.missingLabels,[expected])
-    assert.equal(result.reply,reply.trimEnd()+'\n'+expected)
+    assert.equal(result.reply,reply.endsWith(' | ')?expected:reply.trimEnd()+'\n'+expected)
     assert.deepEqual(preflight({...missing,reply:result.reply}).missingLabels,[])
+  }
+  for(const reason of ['.', 'TODO', 'unknown','looks fine']){
+    const repaired=preflight({...missing,reply:'UNRESOLVED | 28 | '+reason})
+    assert.deepEqual(repaired.missingLabels,[expected])
+    if(reason!=='looks fine')assert.equal(repaired.reply,expected)
   }
   const present=preflight({...missing,reply:'UNRESOLVED | 28 | Brief not supplied'})
   assert.deepEqual(present.missingLabels,[])
@@ -103,7 +119,7 @@ try{
   assert.equal(advance({...changed,supersedes:'B',migration:'Fence and reconcile'}).active[0].id,'C')
   const mixed={scope:'NOW',ids:['21.1'],owner:'Finance',reason:'Cash only',clauses:[
     {name:'Balance journals',scope:'NOW',reason:'Cash sales'},
-    {name:'Gateway',scope:'N/A',reason:'No processor',trigger:'Enable cards'}]}
+    {name:'Gateway',scope:'N/A',reason:'No processor',fact:'Cash only',source:'Finance brief',trigger:'Enable cards'}]}
   assert.match(describeClauses(mixed),/PARTIAL.*NOW.*N\/A/)
   assert.throws(()=>describeClauses({...mixed,scope:'N/A'}))
   assert.throws(()=>describeClauses({...mixed,clauses:[mixed.clauses[0],mixed.clauses[0]]}))
@@ -118,6 +134,42 @@ try{
   assert.match(register,/PARTIAL.*Gateway \[N\/A\]/)
   console.log('Passed continuity, supersession, interview and partial control checks.')
   save(example)
+  const excluded=example.scope.at(-1)
+  for(const bad of [{source:''},{fact:'Not specified'},{fact:''},{coverage:'PARTIAL'},{scope:'NOW — PARTIAL'}])
+    assert.throws(()=>scope({...example,scope:[{...excluded,...bad}]}))
+  const project={...example,projectId:'hotel',environment:'pilot'}
+  const previousScope={projectId:'hotel',environment:'pilot',rows:scope(project)}
+  const revised={...project,previousScope,scope:[...example.scope].reverse()}
+  assert.deepEqual(scope(revised),previousScope.rows)
+  const revisedScope={...revised,scope:[...example.scope.slice(0,-1),{...excluded,ids:excluded.ids.slice(1)}]}
+  assert.throws(()=>scope(revisedScope),/Unexplained P0/)
+  assert.throws(()=>scope({...revised,environment:'other'}),/mismatch/)
+  assert(scope({...revisedScope,scopeChanges:{N025:{changedFact:'Processor planned',source:'New brief',reviewer:'Lead',reason:'Review payments'}}}))
+  assert.throws(()=>scope({...example,scope:[{...mixed,clauses:[mixed.clauses[0],{...mixed.clauses[1],source:''}]}]}))
+  assert.equal(scope({...example,scope:[mixed]}).find(r=>r.id==='21.1').coverage,'PARTIAL')
+  for(const profile of ['Pharmacy management','POS','Field service management']){
+    const pilot={...example,profiles:[profile],offlineAuthority:'unknown',scope:[]}
+    assert.equal(scope(pilot).find(r=>r.id==='8.2').scope,'CONFIRM')
+    assert.throws(()=>scope({...pilot,offlineAuthority:'cached'}))
+    assert.throws(()=>scope({...pilot,offlineAuthority:'central'}))
+    const cached={...pilot,offlineAuthority:'cached',scope:[{ids:['8.2'],scope:'NOW',owner:'Ops',reason:'Local privileges'}]}
+    assert(scope(cached))
+    assert.throws(()=>scope({...cached,brief:'WAN loss',offlineAuthority:undefined}))
+    const central={...pilot,offlineAuthority:'central',scope:[{
+      ids:['8.2'],scope:'CONFIRM',reason:'Topology review',clauses:[
+        {name:'Branch authority',key:'authorization',scope:'N/A',fact:'No local grants',source:'Architecture review',trigger:'Cache grants',reason:'Always central'},
+        {name:'Sync',key:'sync',scope:'CONFIRM',reason:'Version protocol unclear'}]}]}
+    assert(scope(central))
+    assert.throws(()=>scope({...central,offlineAuthority:'cached'}))
+    assert.throws(()=>scope({...cached,offlineAuthority:'unknown'}))
+  }
+  const choices={allowed:['MariaDB','Oracle'],baseline:'Oracle',required:['transactions'],budget:40,
+    options:['PostgreSQL','MariaDB','Oracle'].map((name,i)=>({name,licensed:true,supported:true,cost:i*15,capabilities:['transactions']}))}
+  assert.deepEqual(storage(choices),['Oracle'])
+  assert.deepEqual(storage({...choices,budget:20}),['MariaDB'])
+  assert.deepEqual(storage({...choices,required:['unsupported']}),[])
+  assert.deepEqual(storage({...choices,baseline:null,options:[...choices.options].reverse()}),['MariaDB','Oracle'])
+  console.log('Passed scope evidence, repeatability, partial fields, offline and storage checks.')
   const packArgs=['pack',json,out]
   await run(process.argv.includes('--excel')?[...packArgs,'--excel']:packArgs)
   assert(fs.existsSync(path.join(out,'AGENTS.md')))

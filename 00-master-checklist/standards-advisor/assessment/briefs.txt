@@ -1,0 +1,64 @@
+01 purchasing goods receiving invoice journal posting — supported Java/Spring Boot and Oracle
+02 leads and contact preference merges — supported C#/ASP.NET Core and SQL Server
+03 hiring attendance and payroll corrections — supported TypeScript/Node.js and MariaDB
+04 versioned approval delegation timers — no stack or language skills confirmed
+05 supplier replenishment across partners and shipping — supported Java/Spring Boot and Oracle
+06 receiving bin picking packing dispatch — supported C#/ASP.NET Core and SQL Server
+07 route carriers and track proof of delivery — supported TypeScript/Node.js and MariaDB
+08 factory work orders with live station output and reject counts, monitoring only — no stack or language skills confirmed
+09 CAD approvals and revision-controlled bills of materials — supported Java/Spring Boot and Oracle
+10 cash tills shifts receipts voids and refunds during WAN loss — supported C#/ASP.NET Core and SQL Server
+11 allocate website and counter orders against shared stock, cancellations and returns — supported TypeScript/Node.js and MariaDB
+12 equipment records scheduled preventive maintenance and parts history — no stack or language skills confirmed
+13 reserve a single seat with expiring holds — supported Java/Spring Boot and Oracle
+14 hotel check-in housekeeping and folios — supported C#/ASP.NET Core and SQL Server
+15 author drafts with editorial approval and scheduled publishing — supported TypeScript/Node.js and MariaDB
+16 course enrollment assignments progress certificates — no stack or language skills confirmed
+17 combine sales and payroll feeds for executive dashboards — supported C#/ASP.NET Core and SQL Server
+18 support tickets incidents change requests SLA clocks — supported TypeScript/Node.js and MariaDB
+19 version contracts with legal holds and indexed downloads — no stack or language skills confirmed
+20 risk register obligations control exceptions evidence — supported Java/Spring Boot and Oracle
+21 operate federation and account provisioning across apps — supported C#/ASP.NET Core and SQL Server
+22 transform route and synchronize records between partner applications — supported TypeScript/Node.js and MariaDB
+23 bed assignment transfers discharge handoffs — no stack or language skills confirmed
+24 patient encounter history consent and amendments — supported Java/Spring Boot and Oracle
+25 five branch dispensing, lot expiry, pharmacy returns, cash tills without internet — supported C#/ASP.NET Core and SQL Server
+26 specimen worklists and corrected lab reports — supported TypeScript/Node.js and MariaDB
+27 chart of accounts journal adjustments period close — no stack or language skills confirmed
+28 balance holds transfers and nightly reconciliation — supported Java/Spring Boot and Oracle
+29 credit applications loan disbursement and repayments — supported C#/ASP.NET Core and SQL Server
+30 policy renewal coverage claims — supported TypeScript/Node.js and MariaDB
+31 merchant authorization capture callbacks settlement — no stack or language skills confirmed
+32 pupils guardians classes attendance fees — supported Java/Spring Boot and Oracle
+33 university course credits prerequisites and transcripts — supported TypeScript/Node.js and MariaDB
+34 timed exams accommodations grading results — no stack or language skills confirmed
+35 web catalog shopping carts checkout shipments — supported Java/Spring Boot and Oracle
+36 multiple sellers split orders commissions payouts — supported C#/ASP.NET Core and SQL Server
+37 recurring coffee box deliveries with skip cutoffs — supported TypeScript/Node.js and MariaDB
+38 table menus modifiers split checks — no stack or language skills confirmed
+39 route food preparation tickets to kitchen stations and acknowledge voids — supported Java/Spring Boot and Oracle
+40 restaurant acceptance courier tracking proof of handoff — supported C#/ASP.NET Core and SQL Server
+41 lease deposits inspections monthly rent — supported TypeScript/Node.js and MariaDB
+42 property photo feeds public inquiries — no stack or language skills confirmed
+43 building spaces contractor visits access windows — supported Java/Spring Boot and Oracle
+44 milestones task assignments dependency graph — supported C#/ASP.NET Core and SQL Server
+45 billable hours timesheet approvals and exports — supported TypeScript/Node.js and MariaDB
+46 customers view their own messages contracts and approvals — no stack or language skills confirmed
+47 group conversations membership read receipts — supported Java/Spring Boot and Oracle
+48 scheduled multi-channel alerts preferences retries — supported C#/ASP.NET Core and SQL Server
+49 mailing campaigns bounce suppression — no stack or language skills confirmed
+50 public benefit applications identity check accessible case status — supported Java/Spring Boot and Oracle
+51 professional qualifications license suspension renewal — supported C#/ASP.NET Core and SQL Server
+52 site approvals inspections appeals — supported TypeScript/Node.js and MariaDB
+53 provider operates AI software subscriptions for external organizations with per-customer quotas — no stack or language skills confirmed
+54 internal indexed knowledge answers with source citations and per-document permissions — supported Java/Spring Boot and Oracle
+55 internal conversational helper with delegated calendar actions — supported C#/ASP.NET Core and SQL Server
+56 scan invoices extract fields escalate low confidence for human correction — supported TypeScript/Node.js and MariaDB
+57 route authenticated API traffic enforce quotas and version rules — no stack or language skills confirmed
+58 developer sandbox signups keys API docs — supported Java/Spring Boot and Oracle
+59 trigger scheduled connector jobs with replay — supported C#/ASP.NET Core and SQL Server
+60 field seasons crop activities harvest cost — supported TypeScript/Node.js and MariaDB
+61 animal tags herd transfers lineage — no stack or language skills confirmed
+62 seed lots unit conversion seasonal farm input distribution — supported Java/Spring Boot and Oracle
+63 vehicle assignments odometers fuel availability across depots — supported C#/ASP.NET Core and SQL Server
+64 dispatch technicians for offline repairs parts and signoff — supported TypeScript/Node.js and MariaDB

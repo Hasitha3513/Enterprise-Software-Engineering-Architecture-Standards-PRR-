@@ -1,6 +1,6 @@
 {
   "name": "Room reservation pilot",
-  "brief": "One hotel operates an internal booking desk with a shared database. Staff can reserve rooms. No card processing or AI. Synthetic data only in this prototype.",
+  "brief": "One hotel operates an internal booking desk with a shared database. Staff can reserve rooms. No payments or AI. Synthetic data only in this prototype.",
   "profiles": [
     "Booking and reservation systems",
     "PMS"
@@ -54,6 +54,8 @@
         "N016"
       ],
       "reason": "No card or AI flows",
+      "source": "Prototype brief",
+      "fact": "No payments or AI in prototype",
       "trigger": "Card or model integration"
     }
   ],

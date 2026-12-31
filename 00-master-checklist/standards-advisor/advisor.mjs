@@ -1,3 +1,4 @@
+import {attested, exclusion, checkOffline, reviewChanges, storage} from './safeguards.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -67,7 +68,7 @@ export function modeGuide(name) {
 }
 
 // Validate supplied records, never run a command from a record or trust a proposed test as evidence.
-export function progress(record) {
+export function progress(record, ledger) {
   const {project,environment,revision,requirements,results}=record
   assert([project,environment,revision].every(text),'Identify project, environment and revision')
   assert(Array.isArray(requirements) && requirements.length && Array.isArray(results),'Expected requirements and results')
@@ -86,7 +87,11 @@ export function progress(record) {
     assert(['PASS','FAIL','UNKNOWN','SKIPPED'].includes(result.status),'Invalid result')
     const current=result.revision===revision && result.environment===environment && result.project===project
     const supported=[result.procedure,result.expected,result.observed,result.evidence].every(text)
-    const status=current && supported && ['PASS','FAIL'].includes(result.status) ? result.status : 'UNKNOWN'
+    let status='UNKNOWN'
+    if(current && supported){
+      if(result.status==='FAIL') status='FAIL'
+      if(result.status==='PASS' && result.expected===result.observed && attested(result,ledger)) status='PASS'
+    }
     checks.set(result.check,status)
   }
   const items=requirements.map(item=>{
@@ -176,17 +181,25 @@ export function preflight({requested, answers, forecast, reply}) {
         flag('forecast', 'One full burst exceeds monthly volume '+volume)
     }
   }
-  const prefixes = [...notices.keys()].map(id => 'UNRESOLVED | '+clean(id)+' | ')
+  const noticeIds = [...notices.keys()]
+  const prefixes = noticeIds.map(id => 'UNRESOLVED | '+clean(id)+' | ')
   const labels = [...notices.values()].map((reasons, i) => prefixes[i]+clean([...reasons].join(', ')))
   const result = {status: issues.length ? 'UNRESOLVED' : 'CHECKED', issues, secondsAtPeak, labels}
   if (reply !== undefined) {
     assert(typeof reply === 'string', 'Expected plain text reply')
     const lines = reply.split(/\r?\n/)
-    result.missingLabels = labels.filter((_, i) => {
-      const prefix = prefixes[i]
-      return !lines.some(line => line.startsWith(prefix) && line.slice(prefix.length).trim())
+    // Keep a specific existing explanation, or append the detected issue once.
+    const supplied = new Set(lines)
+    result.missingLabels = labels.filter((label,i) => {
+      if(supplied.has(label)) return false
+      const prefix=prefixes[i]
+      if(label!==prefix+'Missing answer '+clean(noticeIds[i])) return true
+      return !lines.some(line=>line.startsWith(prefix) &&
+        /^(?:brief|answer|input|request) (?:not (?:provided|supplied|found)|missing|unavailable)[.!]?$/i.test(line.slice(prefix.length).trim()))
     })
-    result.reply = [reply.trimEnd(), ...result.missingLabels].filter(Boolean).join('\n')
+    const retained=lines.filter(line=>!prefixes.some(prefix=>line.startsWith(prefix) &&
+      /^(?:[\p{P}\p{S}\s]*|todo|tbd|unknown|none|n\/a|placeholder)$/iu.test(line.slice(prefix.length).trim())))
+    result.reply = [retained.join('\n').trimEnd(), ...result.missingLabels].filter(Boolean).join('\n')
   }
   return result
 }
@@ -205,7 +218,7 @@ export function releaseOrder(ids) {
   return [...input.filter(id => id !== 'N038'), 'N038']
 }
 
-function scope(p){
+export function scope(p){
   assert(text(p.name) && text(p.brief) && p.profiles?.length,'Provide name, brief and profiles')
   for(const name of p.profiles) assert(profiles.has(name),'Unknown profile '+name+' (use the profiles command)')
   for(const ref of ['erp','saas']) {
@@ -213,21 +226,28 @@ function scope(p){
     if(rule!==undefined) assert(typeof rule.use==='boolean' && text(rule.reason),'Explain '+ref+' reference choice')
   }
   const selected = new Set()
-  const rows = new Map([...catalog].map(([id,c])=>[id,{...c,scope:'CONFIRM',owner:'',reason:'Applicability needs review',trigger:''}]))
+  const rows = new Map([...catalog].map(([id,c])=>[id,{...c,scope:'CONFIRM',coverage:'FULL',owner:'',reason:'Applicability needs review',trigger:''}]))
   for(const group of p.scope || []){
     assert(['NOW','LATER','N/A','CONFIRM'].includes(group.scope) && text(group.reason) && group.ids?.length,'Invalid scope group')
     if(['LATER','N/A'].includes(group.scope)) assert(text(group.trigger),'Missing revisit trigger')
     if(['NOW','LATER'].includes(group.scope)) assert(text(group.owner),'Missing owner')
-    const reason = describeClauses(group)
+    exclusion(group)
+    const coverage=group.clauses?'PARTIAL':'FULL'
+    assert(group.coverage===undefined || group.coverage===coverage,'Coverage must match clauses')
+    const reason = [describeClauses(group),group.scope==='N/A' && group.fact+' ('+group.source+')'].filter(Boolean).join(' — ')
     for(const id of group.ids){
       assert(rows.has(id) && !selected.has(id),'Unknown or repeated ID '+id)
       selected.add(id)
-      Object.assign(rows.get(id),{scope:group.scope,reason,owner:group.owner||'',trigger:group.trigger||''})
+      Object.assign(rows.get(id),{scope:group.scope,coverage,clauses:group.clauses,fact:group.fact,source:group.source,reason,owner:group.owner||'',trigger:group.trigger||''})
     }
   }
   assert(p.fullScope === undefined || typeof p.fullScope === 'boolean', 'fullScope must be boolean')
   if (p.fullScope) releaseOrder(selected)
-  return releaseOrder(rows.keys()).map(id => rows.get(id))
+  const ordered=releaseOrder(rows.keys()).map(id => rows.get(id))
+  const disconnected=/\b(offline|disconnected|without internet|WAN (loss|outage))\b/i.test(p.brief)
+  checkOffline(p.offlineAuthority ?? (disconnected?'unknown':undefined),rows.get('8.2'))
+  reviewChanges(p,ordered)
+  return ordered
 }
 
 function drift(p,project){
@@ -270,6 +290,8 @@ async function pack(p,out,excel){
   const rows=scope(p)
   const docs=new Map()
   const add=(file,body)=>docs.set(file,body.trim()+'\n')
+  add('project-context/scope.json',JSON.stringify({projectId:p.projectId,environment:p.environment,rows},null,2))
+  if(p.storage) add('project-context/storage.json',JSON.stringify({qualified:storage(p.storage)},null,2))
   const names=[...new Set(p.profiles)]
   const refs=['erp','saas'].map(k=>[k.toUpperCase(),p.references?.[k]?.use?'Selected':'Off',p.references?.[k]?.reason||'No confirmed need'])
   const candidates=[...new Set(names.flatMap(n=>profiles.get(n).codes))]
@@ -293,11 +315,16 @@ async function pack(p,out,excel){
     (p.instructions||'Confirm build commands and architectural constraints before implementation.')+
     '\n\n## Implementation scope\n\nUse docs/production-readiness/checklist.md for the full mapping. Resolve CONFIRM entries before release. Preserve business invariants and test the affected failure paths.\n\n'+
     rows.filter(r=>r.scope==='NOW').map(r=>'- '+r.id+' '+r.title+' ('+r.priority+') — '+r.reason).join('\n'))
+  const changes=rows.filter(r=>r.change)
+  if(changes.length) add('project-context/scope-changes.md','# Reviewed scope changes\n\n'+
+    table(['ID','Prior','Current','Fact','Source','Reviewer','Reason'],changes.map(r=>[
+      r.id,p.previousScope.rows.find(x=>x.id===r.id).scope,r.scope,r.change.changedFact,
+      r.change.source,r.change.reviewer,r.change.reason])))
   const explicitCount = (p.scope || []).reduce((n,group) => n+group.ids.length,0)
   const coverage = explicitCount+' of '+rows.length+' controls explicitly scoped. '+
     (explicitCount===rows.length ? 'Evidence still requires review.' : 'Draft only. Omitted controls remain pending as CONFIRM.')
   add('docs/production-readiness/checklist.md','# '+p.name+' review scope\n\n'+coverage+
-    '\n\nCheck scope, evidence, exceptions and rollout first. Record the decision, then verify N038 last, excluded from inputs.\n\n'+table(['ID','Check','Section','Phase','Priority','Scope','Owner','Reason','Trigger'],rows.map(r=>[r.id,r.title,r.code,r.phase,r.priority,r.scope,r.owner,r.reason,r.trigger])))
+    '\n\nCheck scope, evidence, exceptions and rollout first. Record the decision, then verify N038 last, excluded from inputs.\n\n'+table(['ID','Check','Section','Phase','Priority','Scope','Coverage','Owner','Reason','Trigger'],rows.map(r=>[r.id,r.title,r.code,r.phase,r.priority,r.scope,r.coverage,r.owner,r.reason,r.trigger])))
   for(const [key,body] of Object.entries(p.documents||{})){
     assert(Object.hasOwn(destinations,key)&&text(body),'Unknown or empty document '+key)
     add('docs/'+destinations[key]+'.md','# '+destinations[key].split('/')[1].replaceAll('-',' ')+'\n\n'+body)
@@ -331,8 +358,10 @@ const [cmd,source,dest,flag]=process.argv.slice(2)
 if(cmd==='verify')console.log('64 profiles, 32 modes, 47 advisory capabilities, 20 development features, 66 subsections and 125 controls verified.')
 else if(cmd==='modes' && !source)console.log(modes.join('\n'))
 else if(cmd==='mode' && source && !dest)console.log(modeGuide(source.toUpperCase()))
-else if(cmd==='progress' && source && !dest){
-  const report=progress(JSON.parse(read(source)))
+else if(cmd==='storage' && source && !dest)console.log(JSON.stringify(storage(JSON.parse(read(source)))))
+else if(cmd==='scope' && source && !dest)console.log(JSON.stringify(scope(JSON.parse(read(source))),null,2))
+else if(cmd==='progress' && source && !flag){
+  const report=progress(JSON.parse(read(source)),dest ? JSON.parse(read(dest)) : undefined)
   console.log(JSON.stringify(report,null,2))
   if(!report.complete) process.exitCode=2
 }
@@ -348,6 +377,6 @@ else if(cmd==='resume'&&source&&dest&&flag){
 else if(cmd==='profiles')console.log([...profiles.keys()].join('\n'))
 else if(cmd==='pack'&&source&&dest&&(!flag||flag==='--excel'))await pack(JSON.parse(read(source)),path.resolve(dest),flag==='--excel')
 else if(cmd==='drift'&&source&&dest)console.log(drift(JSON.parse(read(source)),path.resolve(dest)))
-else throw Error('Use verify, profiles, modes, mode NAME, progress record.json, preflight batch.json, resume decisions.json PROJECT ENV [prior.json], pack manifest.json NEW_DIRECTORY [--excel], or drift manifest.json PROJECT_DIRECTORY')
+else throw Error('Use verify, profiles, modes, mode NAME, storage options.json, scope manifest.json, progress record.json [reviewed-ledger.json], preflight batch.json, resume decisions.json PROJECT ENV [prior.json], pack manifest.json NEW_DIRECTORY [--excel], or drift manifest.json PROJECT_DIRECTORY')
 
 }

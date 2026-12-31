@@ -15,6 +15,6 @@
 
 ## Optional evidence validation
 
-Run `node advisor.mjs progress record.json` from the advisor directory against an explicitly supplied progress record. The [record template](../templates/progress.json) is a fictional incomplete example. Supply requirements independently of test results. A check needs a matching requirement, environment, revision, procedure, expectation, observation and evidence reference. The validator checks consistency of claims only. Inspect actual evidence before adopting a result. Exit 2 means work remains. Malformed records are rejected. This command cannot authorize a release.
+Run `node advisor.mjs progress record.json reviewed-ledger.json`. Start with the [incomplete record](../templates/progress.json). Provide the ledger separately from a trusted runner after an independent review of the underlying evidence. Each ledger entry mirrors a result and records the reviewer and run identifier. See [validation details](../safeguards.md).
 
-**Controls** · N001, 9.1, 9.2, 9.3, N036, N038
+An uncorroborated PASS is UNKNOWN. A current supported FAIL blocks completion. A successful exact match checks the two supplied records only. Inspect the artifacts and provenance separately. Exit 2 means work remains. Malformed records are rejected. This command cannot authorize a release.

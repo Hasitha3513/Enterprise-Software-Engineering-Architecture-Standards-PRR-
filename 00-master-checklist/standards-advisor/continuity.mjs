@@ -1,3 +1,4 @@
+import {exclusion} from './safeguards.mjs'
 import assert from 'node:assert/strict'
 import {isDeepStrictEqual} from 'node:util'
 
@@ -52,14 +53,16 @@ export function describeClauses(group) {
     'Break down one control at a time')
   const names = new Set()
   let rank = order.length
-  const summary = group.clauses.map(({name,scope,reason,trigger,owner}) => {
+  const summary = group.clauses.map(clause => {
+    const {name,scope,reason,trigger,owner}=clause
+    exclusion(clause)
     assert(nonempty(name) && !names.has(name.trim().toLowerCase()), 'Duplicate or missing clause')
     names.add(name.trim().toLowerCase())
     assert(order.includes(scope) && nonempty(reason), 'Invalid clause')
     if (scope==='LATER' || scope==='N/A') assert(nonempty(trigger), 'Missing clause trigger')
     if (scope==='NOW' || scope==='LATER') assert(nonempty(owner || group.owner), 'Missing clause owner')
     rank=Math.min(rank,order.indexOf(scope))
-    return [name+' ['+scope+']', reason, owner, trigger].filter(Boolean).join(' — ')
+    return [name+' ['+scope+']', reason, scope==='N/A' && clause.fact+' ('+clause.source+')', owner, trigger].filter(Boolean).join(' — ')
   })
   assert.equal(group.scope,order[rank],'Control scope hides a higher priority clause')
   return ['PARTIAL',group.reason,...summary].join(' / ')

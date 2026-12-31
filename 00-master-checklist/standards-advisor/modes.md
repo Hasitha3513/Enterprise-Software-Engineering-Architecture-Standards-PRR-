@@ -4,6 +4,16 @@ Apply the [planning checks](planning-checks.md) before returning any mode output
 
 Use the [profile catalog](profiles.md), [reference rules](references.md) and [control directory](../control-directory.md). Pick the relevant workflow by intent, even when the user does not name a mode. The original 47 advisory capability IDs identify advisor functions, separate from PRR checklist IDs. Each mode describes work the agent performs, including the information it must gather before requesting generated files.
 
+### Evidence and consistent scope across all modes
+
+- Tie every N/A (including clauses) to an explicit exclusion fact, source and reopening trigger. Silence about billing, tenant boundaries or uploads means CONFIRM. Internal operation alone proves none of these exclusions.
+- Preserve decisions for identical facts across modes and project order. Reconcile against the approved project/environment baseline by control ID. Require a changed fact, source, accountable reviewer and rationale to supersede scope. Block unexplained P0 changes. Never infer timing from mode relevance.
+- Use exactly NOW, CONFIRM, LATER or N/A in scope. Keep coverage FULL or PARTIAL separate. For PARTIAL enumerate clauses, triggers and owners. Use earliest scope in that order.
+- For disconnected tills, field clients and pharmacies assess 8.2 authorization independently of hardware. Cached local privileges require NOW with expiry and reconnect conflict tests. Unknown authority location requires CONFIRM. Separate centralized or suspended access from device sync and N015 firmware.
+- Filter database options by permitted providers, licensing, operations, cost and measured workload. Retain a suitable baseline. When alternatives are neither needed nor requested, omit them. Never add a default comparison engine. A single permitted engine needs no invented competitor.
+- Require a substantive reason for every UNRESOLVED notice. Replace punctuation, placeholder or unrelated text with the specific detected issue.
+- Never verify from self-reported PASS. Require matching project, environment, revision, procedure, requirement, check and expected outcome in independently reviewed execution evidence. Contradictions or absent evidence cannot yield VERIFIED. No helper grants release authority.
+
 ### Full-stack decision rules in all modes
 
 - STACK: First extract supported runtime, database, team skills, hosting, operating budget, transaction and integration constraints. Prefer a compatible supported baseline unless a specific demonstrated gap prevents it. Without a baseline compare two viable choices against actual constraints, keep the choice provisional and name a measurement that would change it. Never use a favorite framework or database as a universal fallback or force variety by quota. Cover browser/client, API, persistence and delivery as relevant.
