@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
-import { pack, drift, profiles, preflight, releaseOrder } from './advisor.mjs'
+import { pack, drift, profiles, preflight, releaseOrder, advisoryModes, developmentModes, features, modeGuide, progress } from './advisor.mjs'
 import {validateSnapshot,describeClauses} from './continuity.mjs'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
@@ -18,6 +18,37 @@ async function run([cmd,src,folder,flag],bad=false){
 }
 function save(p){fs.writeFileSync(json,JSON.stringify(p))}
 try{
+  const allModes=[...advisoryModes,...developmentModes]
+  assert.equal(advisoryModes.length,12)
+  assert.equal(developmentModes.length,20)
+  assert.equal(features.size,20)
+  assert.equal(new Set(allModes).size,32)
+  for (const mode of allModes) assert(modeGuide(mode).startsWith(mode+'\n'))
+  assert.throws(()=>modeGuide('INVALID'),/Unknown mode/)
+  assert.match(modeGuide('FULL_BUILD'),/L0.*[\s\S]+L4/)
+  assert.match(modeGuide('DEPLOY'),/HOLD blocks promotion/)
+  assert.match(modeGuide('GIT'),/authorization/)
+  const sample=JSON.parse(fs.readFileSync(path.join(here,'templates/progress.json')))
+  assert.equal(progress(sample).items[0].state,'UNVERIFIED')
+  const record={...sample,requirements:[{...sample.requirements[0],paths:['synthetic-path']}],
+    results:sample.requirements[0].checks.map(check=>({
+      requirement:'R1',check,project:sample.project,revision:sample.revision,environment:sample.environment,
+      procedure:'Synthetic record only',expected:'one event',observed:'one event',evidence:'fixture-only',status:'PASS'
+    }))}
+  assert.equal(progress(record).complete,true)
+  const alter=change=>progress({...record,results:[record.results[0],{...record.results[1],...change}]})
+  for(const change of [{project:'other'},{revision:'old'},{environment:'other'},{status:'SKIPPED'},
+    {status:'UNKNOWN'},{evidence:''},{procedure:''},{expected:''},{observed:''}]) {
+    assert.equal(alter(change).items[0].state,'UNVERIFIED')
+  }
+  assert.equal(alter({status:'FAIL',observed:'two events'}).items[0].state,'BLOCKED')
+  assert.equal(progress({...record,requirements:sample.requirements}).complete,false)
+  assert.equal(progress({...record,results:record.results.slice(1)}).complete,false)
+  assert.throws(()=>alter({check:'other'}),/Unknown or duplicate/)
+  assert.throws(()=>alter({check:'replay'}),/Unknown or duplicate/)
+  assert.throws(()=>alter({status:'DONE'}),/Invalid result/)
+  assert.throws(()=>progress({...record,requirements:[{...sample.requirements[0],controls:['N999']}]}),/Invalid controls/)
+  console.log('Passed 32 mode lookups, 20 feature references and development evidence checks.')
   const rules=fs.readFileSync(path.join(here,'planning-checks.md'),'utf8').split('## Checking a batch')[0]
   const agent=fs.readFileSync(path.join(here,'standards-advisor.toml'),'utf8')
   const checks=rules.split('\n').filter(line=>line.startsWith('- '))

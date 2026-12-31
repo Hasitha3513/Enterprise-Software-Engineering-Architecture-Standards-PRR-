@@ -1,0 +1,15 @@
+{
+  "project": "EXAMPLE",
+  "environment": "local",
+  "revision": "working-diff-1",
+  "requirements": [
+    {
+      "id": "R1",
+      "outcome": "Replaying an accepted submission has one effect",
+      "controls": ["4.3", "5.2"],
+      "paths": [],
+      "checks": ["replay", "concurrency"]
+    }
+  ],
+  "results": []
+}

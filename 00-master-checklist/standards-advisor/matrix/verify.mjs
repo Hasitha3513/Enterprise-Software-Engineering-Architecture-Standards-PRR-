@@ -5,7 +5,8 @@ import { preflight, profiles } from '../advisor.mjs'
 
 const read = file => readFileSync(new URL(file, import.meta.url), 'utf8').replaceAll('\r\n','\n')
 const names = [...profiles.keys()]
-const modes = [...read('../modes.md').matchAll(/^## (\w+)$/gm)].map(match => match[1])
+// The recorded matrix predates the implementation modes. Keep its expected columns fixed.
+const modes = 'DISCOVERY ARCHITECT STACK DATABASE SECURITY PLANNER CHECKLIST DOCUMENTATION REVIEW AUDIT COST PRR'.split(' ')
 const controls = new Map()
 for (const [, id, section, phase, priority] of read('../../control-directory.md')
   .matchAll(/^\| \[([^\]]+)\].*? \| (S\d\d\.\d\d) \| (Phase \d).*? \| (P\d) \|$/gm)) {

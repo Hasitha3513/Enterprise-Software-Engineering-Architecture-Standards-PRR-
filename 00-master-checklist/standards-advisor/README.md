@@ -1,8 +1,8 @@
-# Enterprise Engineering Architect Agent
+# Enterprise Full-Stack Engineering Agent
 
-Use **standards-advisor** in a Codex chat. It works on request. The agent interprets the project and writes recommendations. The local tools validate the catalog, assemble project files from reviewed input and compare selected files with explicit rules.
+Use **standards-advisor** in Codex from your target project. Ask for implementation to edit source and run checks using the tools available in that session. Ask for a plan or review to keep application files untouched. The same agent supports Sinhala, Singlish and English.
 
-[Upgrade report](validation-report.md) · [Agent definition](standards-advisor.toml) · [Instructions](../../AGENTS.md) · [64 profiles](profiles.md) · [12 modes and 47 capabilities](modes.md) · [Reference policy](references.md) · [125 controls](../control-directory.md)
+[Full-stack report](full-stack-report.md) · [Original advisor report](validation-report.md) · [Agent definition](standards-advisor.toml) · [Instructions](../../AGENTS.md) · [64 profiles](profiles.md) · [32 modes and 47 advisory capabilities](modes.md) · [Reference policy](references.md) · [125 controls](../control-directory.md)
 
 The [64 × 125 applicability report](control-matrix/README.md) covers all 8,000 scope decisions, stack choices and release rehearsals.
 
@@ -12,11 +12,21 @@ Review the [planning checks and batch validation command](planning-checks.md) an
 
 ## Full-stack support
 
-Use DISCOVERY through PRR for client and server design, data and API boundaries, security, deployment, testing and production review. These are advisory workflows. The installed agent is read-only by default and can prepare requested planning artifacts. It does not write application features or operate production environments.
+Start with the [20 development features](development/README.md), [workflow](development/workflow.md) and [stack-specific guidance](development/toolchains.md). DISCOVERY through PRR retain the original advisory functions. INITIALIZE through FULL_BUILD handle implementation, testing, debugging and maintenance. The agent uses Codex tools within the permissions of the target workspace. An implementation request does not grant release or Git publishing authority. A read-only session remains read-only.
+
+The Node CLI is a local guide and evidence validator. It never interprets a request as permission to operate a target. Use the agent itself for natural language routing and changes. Start a fresh session after installing an updated personal definition.
 
 For a complete project checklist request explicit scope for every ID and set `fullScope` to true in a pack manifest. This validates coverage before export. An explicit CONFIRM is outstanding work. When a team has no supported stack, compare storage choices independently of web frameworks and record a deciding constraint or test.
 
 ## Example requests
+
+> Use standards-advisor in FEATURE mode. මේ project එකේ inventory returns implement කරලා tests run කරන්න. Commit හෝ deploy කරන්න එපා.
+
+> Use standards-advisor to debug the duplicate receipt issue. Reproduce it, fix the cause and rerun the affected suite.
+
+> Use standards-advisor in FULL_BUILD mode to implement the agreed features in this application workspace, verify each slice and report blockers. Keep everything local.
+
+> Use standards-advisor to run existing tests only. Do not edit source, configuration or snapshots.
 
 > Use standards-advisor in DISCOVERY, ARCHITECT and STACK modes. මම branches තුනක් තියෙන supermarket එකකට internal POS එකක් හදනවා. Offline billing ඕනේ. මේක SaaS එකක් නෙවෙයි. මට අවශ්‍ය modules, stock conflicts, files සහ MVP tasks කියන්න.
 
@@ -47,10 +57,14 @@ Use Node.js 22 or newer. Run from this directory. The example paths are relative
 ```sh
 node advisor.mjs verify
 node advisor.mjs profiles
+node advisor.mjs modes
+node advisor.mjs mode FEATURE
 node test.mjs
 node advisor.mjs pack examples/booking.json ./review-packs/booking-v1
 node advisor.mjs drift examples/booking.json ./review-packs/booking-v1
 ```
+
+For the optional progress check run `node advisor.mjs progress templates/progress.json`. The unfilled example deliberately exits 2. Record project, environment and revision on each result along with requirement, check, procedure, expected, observed, evidence and status. See [completion criteria](development/definition-of-done.md). Planning packs still initialize evidence as UNKNOWN.
 
 The Excel option uses the master workbook and the Codex desktop runtime with @oai/artifact-tool. The following commands target its Linux installation.
 

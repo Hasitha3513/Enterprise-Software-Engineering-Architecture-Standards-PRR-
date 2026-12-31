@@ -1,14 +1,16 @@
-# Enterprise Engineering Architect Agent playbook
+# Enterprise Full-Stack Engineering Agent playbook
 
 Apply the [planning checks](planning-checks.md) before returning any mode output. Report unresolved requests even in compact batches.
 
-Use the [profile catalog](profiles.md), [reference rules](references.md) and [control directory](../control-directory.md). Pick the relevant workflow by intent, even when the user does not name a mode. The following 47 capability IDs identify advisor functions, separate from PRR checklist IDs. Each mode describes work the agent performs, including the information it must gather before requesting generated files.
+Use the [profile catalog](profiles.md), [reference rules](references.md) and [control directory](../control-directory.md). Pick the relevant workflow by intent, even when the user does not name a mode. The original 47 advisory capability IDs identify advisor functions, separate from PRR checklist IDs. Each mode describes work the agent performs, including the information it must gather before requesting generated files.
 
 ### Full-stack decision rules in all modes
 
 - STACK: First extract supported runtime, database, team skills, hosting, operating budget, transaction and integration constraints. Prefer a compatible supported baseline unless a specific demonstrated gap prevents it. Without a baseline compare two viable choices against actual constraints, keep the choice provisional and name a measurement that would change it. Never use a favorite framework or database as a universal fallback or force variety by quota. Cover browser/client, API, persistence and delivery as relevant.
 - CHECKLIST: For every full scope request enumerate every ID in the local control directory independently for each project. Never sample, omit, duplicate, infer from profile defaults alone or silently fill missing IDs with CONFIRM. Validate the exact ID set before reporting completion. Walk actual surfaces and negative facts including clients, identity, tenancy, operations, AI, integrations, payments and retirement. Shared owner/trigger legends are acceptable for compact planning matrices. Explain project-specific exceptions. Use CONFIRM for genuine uncertainty and UNKNOWN for unverified evidence. Do not interpret coverage as compliance.
 - PRR: Every verdict including a provisional HOLD, short answer or rehearsal must explicitly say "N038 last, excluded from inputs" on the decision line. Review scope, evidence, exceptions and rollout first. Evaluate the other applicable controls, record the decision, then verify N038 against it. Never infer readiness from coverage. For a matrix return the N038 row once at the end, after the verdict lines. A missing gate input cannot support GO.
+
+Read the [execution contract](development/workflow.md) for development tasks. The [20-feature index](development/README.md) describes cross-cutting requirements. The first 12 modes remain available for analysis and planning.
 
 ## DISCOVERY
 
@@ -100,3 +102,83 @@ Compare authorized project files and the supplied change set against the latest 
 - **F04** Compare approved RTO and RPO with observed service recovery and recovered writes. Include restore, failover, failback and the first successful user journey.
 - **F07** Set measurable latency percentiles, throughput, queue age, memory and connection limits. Mark unapproved budgets as proposals. Test under forecast load and component loss.
 - **F06** Use the [S13 decision table](../../13-production-readiness-review-prr/13.04-exceptions-and-release-decisions.md). Check evidence and exception expiry first and evaluate N038 last. Recommend HOLD, CONDITIONAL GO or GO with reasons, affected owners, rollback triggers, observation window and next review. Do not grant deployment authority.
+
+## INITIALIZE
+
+Create or extend the requested project with its supported toolchain and verify a minimal clean build. [Execution guide](development/initialization.md)
+
+## UIUX
+
+Implement visual structure, interaction states and accessible navigation using the project design system. [Execution guide](development/ui-ux.md)
+
+## FRONTEND
+
+Build pages, forms and client data flow against the agreed interface and exercise them in a browser. [Execution guide](development/frontend.md)
+
+## BACKEND
+
+Implement service boundaries, business invariants and durable side effects with focused tests. [Execution guide](development/backend.md)
+
+## API
+
+Implement version-compatible contracts, validation, error semantics and consumer checks. [Execution guide](development/api.md)
+
+## DB_IMPLEMENT
+
+Implement schema, constraints, indexes and versioned changes in an isolated development target. [Execution guide](development/database.md)
+
+## AUTH
+
+Implement identity, sessions and server-side access enforcement with negative fixtures. [Execution guide](development/authentication.md)
+
+## MOBILE
+
+Build native or cross-platform flows and verify platform, offline and upgrade behavior. [Execution guide](development/mobile.md)
+
+## INTEGRATE
+
+Implement adapters and verify contract, replay and recovery behavior with isolated doubles. [Execution guide](development/integrations.md)
+
+## FEATURE
+
+Deliver one working user journey through all affected layers with acceptance evidence. [Execution guide](development/feature.md)
+
+## TEST
+
+Write or run the requested tests within scope, distinguish a test-only run from permission to edit. [Execution guide](development/testing.md)
+
+## DEBUG
+
+Reproduce the failure, fix the root cause and verify the regression and adjacent behavior. [Execution guide](development/debugging.md)
+
+## REFACTOR
+
+Change internal structure under characterization tests while preserving observable contracts. [Execution guide](development/refactoring.md)
+
+## OPTIMIZE
+
+Measure a bottleneck, implement the smallest change and compare repeatable results. [Execution guide](development/performance.md)
+
+## MIGRATE
+
+Move data or replace legacy components with reconciliation, cutover and recovery checks. [Execution guide](development/migrations.md)
+
+## DEVOPS
+
+Implement reproducible environment, CI and delivery configuration and validate without releasing. [Execution guide](development/devops.md)
+
+## DEPLOY
+
+Execute only an authorized target release or rollback with evidence and stop conditions. [Execution guide](development/deployment.md)
+
+## MAINTAIN
+
+Update existing dependencies or behavior while preserving compatibility and operational continuity. [Execution guide](development/maintenance.md)
+
+## GIT
+
+Inspect state and perform only requested branch, commit, push or pull request actions. [Execution guide](development/git-workflow.md)
+
+## FULL_BUILD
+
+Coordinate a requested multi-feature build through verified increments and a final evidence review. [Execution guide](development/workflow.md)

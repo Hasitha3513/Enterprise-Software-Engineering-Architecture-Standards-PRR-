@@ -4,11 +4,13 @@
 
 Start with [S13 · Production Readiness Review](13-production-readiness-review-prr/README.md). Define the candidate and scope, collect evidence from S01–S12 and use the decision table in S13 to authorize or hold the rollout. The unchecked lists are reusable templates. Keep each release’s results in its own issue or controlled review record.
 
-## Enterprise Engineering Architect Agent
+## Enterprise Full-Stack Engineering Agent
 
-Ask Codex to use the [standards-advisor agent](00-master-checklist/standards-advisor/README.md) to identify which checks apply to your project. Give it a project brief or open the target repository. It can recommend implementation priorities and explain what to defer or confirm.
+Use [standards-advisor](00-master-checklist/standards-advisor/README.md) from your target workspace to plan, implement, test or review a change. A plan-only request leaves code untouched. An implementation request lets the agent edit authorized project files and run available checks. Deployment requires separate authority.
 
-The [64 system profiles](00-master-checklist/standards-advisor/profiles.md) and [12 operating modes](00-master-checklist/standards-advisor/modes.md) cover planning, project files, testing, cost estimates and evidence-based release reviews. [AGENTS.md](AGENTS.md) routes requests. The [project pack guide](00-master-checklist/standards-advisor/README.md) includes a working booking example, an Excel option and drift checks.
+[Development workflow](00-master-checklist/standards-advisor/development/workflow.md) · [20 features](00-master-checklist/standards-advisor/development/README.md) · [Upgrade and verification report](00-master-checklist/standards-advisor/full-stack-report.md)
+
+The [64 system profiles](00-master-checklist/standards-advisor/profiles.md) and [32 operating modes](00-master-checklist/standards-advisor/modes.md) cover planning, implementation, testing, maintenance and release reviews. [AGENTS.md](AGENTS.md) routes requests. The [project pack guide](00-master-checklist/standards-advisor/README.md) includes a working booking example, an Excel option and drift checks.
 
 [PRR](https://github.com/Hasitha3513/Enterprise-Software-Engineering-Architecture-Standards-PRR-) is the baseline. [ERP](https://github.com/Hasitha3513/ERP-Standard) and [SaaS](https://github.com/Hasitha3513/SAAS-Standards) are independent, optional references. [SaaS stays off by default](00-master-checklist/standards-advisor/references.md).
 

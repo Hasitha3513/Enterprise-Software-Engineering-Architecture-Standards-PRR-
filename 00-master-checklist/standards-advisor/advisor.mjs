@@ -11,7 +11,9 @@ const guide = read(path.join(root, 'AGENTS.md'))
 const profiles = new Map()
 const catalog = new Map()
 const files = new Map()
-const modes = 'DISCOVERY ARCHITECT STACK DATABASE SECURITY PLANNER CHECKLIST DOCUMENTATION REVIEW AUDIT COST PRR'.split(' ')
+const advisoryModes = 'DISCOVERY ARCHITECT STACK DATABASE SECURITY PLANNER CHECKLIST DOCUMENTATION REVIEW AUDIT COST PRR'.split(' ')
+const developmentModes = 'INITIALIZE UIUX FRONTEND BACKEND API DB_IMPLEMENT AUTH MOBILE INTEGRATE FEATURE TEST DEBUG REFACTOR OPTIMIZE MIGRATE DEVOPS DEPLOY MAINTAIN GIT FULL_BUILD'.split(' ')
+const modes = [...advisoryModes,...developmentModes]
 const clean = x => String(x).replaceAll('|','\\|').replace(/\r?\n/g,' ')
 const text = x => typeof x === 'string' && x.trim().length > 0
 const table = (columns, rows) => [columns, columns.map(()=>'---'), ...rows].map(row=>'| '+row.map(clean).join(' | ')+' |').join('\n')
@@ -19,6 +21,81 @@ const countBy = (items, key) => {
   const result = {}
   for (const item of items) result[item[key]] = (result[item[key]] || 0) + 1
   return result
+}
+
+const routes = new Map()
+const features = new Map()
+
+function loadDevelopment(playbook) {
+  const agent = read(path.join(here,'standards-advisor.toml'))
+  const index = read(path.join(here,'development/README.md'))
+  assert(agent.includes(modes.join(', ')+'. Select'), 'Agent and playbook modes differ')
+  for (const section of playbook.split(/^## /m).slice(1)) {
+    const [mode,...body] = section.trim().split('\n')
+    const instructions = body.join('\n').trim()
+    assert(modes.includes(mode) && instructions && !routes.has(mode),mode)
+    const guide = instructions.match(/\[Execution guide\]\((development\/[\w-]+\.md)\)/)?.[1]
+    if (developmentModes.includes(mode)) {
+      assert(guide && agent.includes(mode+' — '+instructions.split(' [Execution guide]')[0]),mode)
+      const content = read(path.join(here,guide))
+      assert(content.startsWith('# ') && content.includes(mode),guide)
+    }
+    routes.set(mode,{mode,instructions,guide})
+  }
+  assert.equal(routes.size,32)
+  assert.equal(new Set(developmentModes.map(m=>routes.get(m).guide)).size,20)
+  for (const [,id,label,mode,guide] of index.matchAll(/^\| (DEV\d\d) \| ([^|]+) \| \[(\w+)\]\(([^)]+)\)/gm)) {
+    assert(routes.has(mode) && !features.has(id) && fs.existsSync(path.join(here,'development',guide)),id)
+    features.set(id,{label,mode,guide})
+  }
+  assert.deepEqual([...features.keys()],Array.from({length:20},(_,i)=>'DEV'+String(i+1).padStart(2,'0')))
+  const dir=path.join(here,'development')
+  for(const file of fs.readdirSync(dir).filter(f=>f.endsWith('.md'))){
+    const content=read(path.join(dir,file))
+    for(const [,href] of content.matchAll(/\]\(([^)]+)\)/g)){
+      assert(fs.existsSync(path.resolve(dir,href.split('#')[0])),file+' broken link '+href)
+    }
+    const ids=content.match(/^\*\*Controls\*\* · (.*)$/m)?.[1]
+    if(ids) for(const id of ids.split(', ')) assert(catalog.has(id),file+' unknown control '+id)
+  }
+}
+
+export function modeGuide(name) {
+  const route=routes.get(name)
+  assert(route,'Unknown mode '+name)
+  return [route.mode,route.instructions,route.guide && read(path.join(here,route.guide))].filter(Boolean).join('\n\n')
+}
+
+// Validate supplied records, never run a command from a record or trust a proposed test as evidence.
+export function progress(record) {
+  const {project,environment,revision,requirements,results}=record
+  assert([project,environment,revision].every(text),'Identify project, environment and revision')
+  assert(Array.isArray(requirements) && requirements.length && Array.isArray(results),'Expected requirements and results')
+  const pending=new Map()
+  const uniqueList=(items,allowEmpty=false)=>Array.isArray(items) && (allowEmpty || items.length>0) &&
+    items.every(text) && new Set(items).size===items.length
+  for(const item of requirements){
+    assert(text(item.id) && text(item.outcome) && !pending.has(item.id),'Invalid or duplicate requirement')
+    assert(uniqueList(item.controls) && item.controls.every(c=>catalog.has(c)),'Invalid controls for '+item.id)
+    assert(uniqueList(item.paths,true) && uniqueList(item.checks),'Expected paths and unique checks for '+item.id)
+    pending.set(item.id,new Map(item.checks.map(check=>[check,null])))
+  }
+  for(const result of results){
+    const checks=pending.get(result.requirement)
+    assert(checks?.get(result.check)===null,'Unknown or duplicate check '+result.check)
+    assert(['PASS','FAIL','UNKNOWN','SKIPPED'].includes(result.status),'Invalid result')
+    const current=result.revision===revision && result.environment===environment && result.project===project
+    const supported=[result.procedure,result.expected,result.observed,result.evidence].every(text)
+    const status=current && supported && ['PASS','FAIL'].includes(result.status) ? result.status : 'UNKNOWN'
+    checks.set(result.check,status)
+  }
+  const items=requirements.map(item=>{
+    const checks=Object.fromEntries([...pending.get(item.id)].map(([k,v])=>[k,v||'UNKNOWN']))
+    const states=Object.values(checks)
+    const state=states.includes('FAIL')?'BLOCKED':(!item.paths.length || states.includes('UNKNOWN'))?'UNVERIFIED':'VERIFIED'
+    return {...item,checks,state}
+  })
+  return {project,environment,revision,items,counts:countBy(items,'state'),complete:items.every(i=>i.state==='VERIFIED')}
 }
 
 function loadCatalog() {
@@ -54,6 +131,7 @@ function loadCatalog() {
   const caps = [...playbook.matchAll(/^- \*\*([A-G]\d\d)\*\*/gm)].map(m=>m[1])
   assert.equal(caps.length,47)
   assert.equal(new Set(caps).size,47)
+  loadDevelopment(playbook)
 }
 
 // Caller supplies original request IDs separately so a dropped response stays visible.
@@ -247,10 +325,17 @@ async function pack(p,out,excel){
 }
 
 loadCatalog()
-export {pack,drift,profiles}
+export {pack,drift,profiles,advisoryModes,developmentModes,features}
 if (process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
 const [cmd,source,dest,flag]=process.argv.slice(2)
-if(cmd==='verify')console.log('64 profiles, 12 modes, 47 capabilities, 66 subsections and 125 controls verified.')
+if(cmd==='verify')console.log('64 profiles, 32 modes, 47 advisory capabilities, 20 development features, 66 subsections and 125 controls verified.')
+else if(cmd==='modes' && !source)console.log(modes.join('\n'))
+else if(cmd==='mode' && source && !dest)console.log(modeGuide(source.toUpperCase()))
+else if(cmd==='progress' && source && !dest){
+  const report=progress(JSON.parse(read(source)))
+  console.log(JSON.stringify(report,null,2))
+  if(!report.complete) process.exitCode=2
+}
 else if(cmd==='preflight' && source && !dest){
   const result=preflight(JSON.parse(read(source)))
   console.log(JSON.stringify(result,null,2))
@@ -263,6 +348,6 @@ else if(cmd==='resume'&&source&&dest&&flag){
 else if(cmd==='profiles')console.log([...profiles.keys()].join('\n'))
 else if(cmd==='pack'&&source&&dest&&(!flag||flag==='--excel'))await pack(JSON.parse(read(source)),path.resolve(dest),flag==='--excel')
 else if(cmd==='drift'&&source&&dest)console.log(drift(JSON.parse(read(source)),path.resolve(dest)))
-else throw Error('Use verify, profiles, preflight batch.json, resume decisions.json PROJECT ENV [prior.json], pack manifest.json NEW_DIRECTORY [--excel], or drift manifest.json PROJECT_DIRECTORY')
+else throw Error('Use verify, profiles, modes, mode NAME, progress record.json, preflight batch.json, resume decisions.json PROJECT ENV [prior.json], pack manifest.json NEW_DIRECTORY [--excel], or drift manifest.json PROJECT_DIRECTORY')
 
 }
