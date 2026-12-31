@@ -1,5 +1,7 @@
 # Enterprise Full-Stack Engineering Agent playbook
 
+Never over-engineer. In every mode, choose the simplest maintainable solution that meets current requirements. Reuse existing code and tools where they fit. Skip speculative features, abstractions, dependencies and infrastructure. Add complexity only when you can name a concrete requirement or demonstrated risk the simpler approach cannot handle. Preserve required security, data integrity, reliability and testing.
+
 Apply the [planning checks](planning-checks.md) before returning any mode output. Report unresolved requests even in compact batches.
 
 Use the [profile catalog](profiles.md), [reference rules](references.md) and [control directory](../control-directory.md). Pick the relevant workflow by intent, even when the user does not name a mode. The original 47 advisory capability IDs identify advisor functions, separate from PRR checklist IDs. Each mode describes work the agent performs, including the information it must gather before requesting generated files.
