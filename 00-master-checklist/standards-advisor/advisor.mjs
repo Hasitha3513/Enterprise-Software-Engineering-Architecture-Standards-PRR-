@@ -57,42 +57,60 @@ function loadCatalog() {
 }
 
 // Caller supplies original request IDs separately so a dropped response stays visible.
-export function preflight({requested, answers, forecast}) {
+export function preflight({requested, answers, forecast, reply}) {
   assert(Array.isArray(requested) && requested.length && requested.every(text), 'Expected request IDs')
   assert(Array.isArray(answers), 'Expected answers')
   const issues = []
+  const notices = new Map()
+  function flag(id, reason) {
+    issues.push(reason)
+    if (!notices.has(id)) notices.set(id, new Set())
+    notices.get(id).add(reason)
+  }
   const expected = new Set()
   const seen = new Set()
   for (const id of requested) {
-    if (expected.has(id)) issues.push('Duplicate request '+id)
+    if (expected.has(id)) flag(id, 'Duplicate request '+id)
     expected.add(id)
   }
   for (const {id, subsection} of answers) {
     assert(text(id), 'Expected answer ID')
-    if (!expected.has(id)) issues.push('Unexpected answer '+id)
-    if (seen.has(id)) issues.push('Duplicate answer '+id)
-    if (!files.has(subsection)) issues.push('Unknown subsection for '+id)
+    if (!expected.has(id)) flag(id, 'Unexpected answer '+id)
+    if (seen.has(id)) flag(id, 'Duplicate answer '+id)
+    if (!files.has(subsection)) flag(id, 'Unknown subsection for '+id)
     seen.add(id)
   }
-  for (const id of expected) if (!seen.has(id)) issues.push('Missing answer '+id)
+  for (const id of expected) if (!seen.has(id)) flag(id, 'Missing answer '+id)
   const secondsAtPeak = []
   if (forecast !== undefined) {
     const {peakPerSecond, monthlyVolumes, burstSeconds, sameScope} = forecast
     assert(Number.isFinite(peakPerSecond) && peakPerSecond>0, 'Expected positive peak rate')
     assert(Array.isArray(monthlyVolumes) && monthlyVolumes.length &&
       monthlyVolumes.every(v=>Number.isFinite(v) && v>=0), 'Expected nonnegative monthly volumes')
-    if (sameScope !== true) issues.push('Confirm comparable operation, period and site scope')
-    if (burstSeconds === undefined) issues.push('Confirm burst duration')
+    if (sameScope !== true) flag('forecast', 'Confirm comparable operation, period and site scope')
+    if (burstSeconds === undefined) flag('forecast', 'Confirm burst duration')
     else assert(Number.isFinite(burstSeconds) && burstSeconds>0, 'Expected positive burst duration')
     for (const volume of monthlyVolumes) {
       const seconds = volume / peakPerSecond
       assert(Number.isFinite(seconds), 'Peak duration overflow')
       secondsAtPeak.push(seconds)
       if (sameScope === true && burstSeconds > seconds)
-        issues.push('One full burst exceeds monthly volume '+volume)
+        flag('forecast', 'One full burst exceeds monthly volume '+volume)
     }
   }
-  return {status: issues.length ? 'UNRESOLVED' : 'CHECKED', issues, secondsAtPeak}
+  const prefixes = [...notices.keys()].map(id => 'UNRESOLVED | '+clean(id)+' | ')
+  const labels = [...notices.values()].map((reasons, i) => prefixes[i]+clean([...reasons].join(', ')))
+  const result = {status: issues.length ? 'UNRESOLVED' : 'CHECKED', issues, secondsAtPeak, labels}
+  if (reply !== undefined) {
+    assert(typeof reply === 'string', 'Expected plain text reply')
+    const lines = reply.split(/\r?\n/)
+    result.missingLabels = labels.filter((_, i) => {
+      const prefix = prefixes[i]
+      return !lines.some(line => line.startsWith(prefix) && line.slice(prefix.length).trim())
+    })
+    result.reply = [reply.trimEnd(), ...result.missingLabels].filter(Boolean).join('\n')
+  }
+  return result
 }
 
 function scope(p){

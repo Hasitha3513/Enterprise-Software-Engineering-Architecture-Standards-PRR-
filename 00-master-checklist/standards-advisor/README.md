@@ -4,6 +4,8 @@ Use **standards-advisor** in a Codex chat. It works on request. The agent interp
 
 [Upgrade report](validation-report.md) · [Agent definition](standards-advisor.toml) · [Instructions](../../AGENTS.md) · [64 profiles](profiles.md) · [12 modes and 47 capabilities](modes.md) · [Reference policy](references.md) · [125 controls](../control-directory.md)
 
+See the [64 × 12 live test report](matrix/README.md) for all 768 planning responses, missing-case checks and an offline verifier.
+
 Review the [planning checks and batch validation command](planning-checks.md) and the [64-profile live retest](planning-retest.md) for examples of incomplete requests, decision thresholds and offline policies.
 
 ## Example requests

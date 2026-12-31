@@ -25,12 +25,27 @@ try{
   for(const check of checks) assert(agent.includes(check),'Agent is missing a planning check: '+check)
   const forecast={peakPerSecond:80,monthlyVolumes:[1000,2000,3000],burstSeconds:10,sameScope:true}
   const batch={requested:['30'],answers:[{id:'30',subsection:'S04.02'}],forecast}
-  assert.deepEqual(preflight(batch),{status:'CHECKED',issues:[],secondsAtPeak:[12.5,25,37.5]})
+  assert.deepEqual(preflight(batch),{status:'CHECKED',issues:[],secondsAtPeak:[12.5,25,37.5],labels:[]})
   const incomplete=preflight({...batch,requested:['28','30','30'],answers:[...batch.answers,...batch.answers,{id:'31',subsection:'5.2'}]})
   assert.deepEqual(incomplete.issues,['Duplicate request 30','Duplicate answer 30','Unexpected answer 31','Unknown subsection for 31','Missing answer 28'])
   assert.equal(preflight({...batch,forecast:{...forecast,burstSeconds:25}}).issues.length,1)
   assert.equal(preflight({...batch,forecast:{...forecast,sameScope:false,burstSeconds:undefined}}).issues.length,2)
   assert.throws(()=>preflight({...batch,forecast:{...forecast,peakPerSecond:0}}))
+  const missing={requested:['30','28'],answers:batch.answers}
+  const expected='UNRESOLVED | 28 | Missing answer 28'
+  for (const reply of ['Case 28 falls outside this delegated subset.', 'unresolved | 28 | omitted',
+    'UNRESOLVED | 280 | missing', 'UNRESOLVED | 28 | ']) {
+    const result=preflight({...missing,reply})
+    assert.deepEqual(result.missingLabels,[expected])
+    assert.equal(result.reply,reply.trimEnd()+'\n'+expected)
+    assert.deepEqual(preflight({...missing,reply:result.reply}).missingLabels,[])
+  }
+  const present=preflight({...missing,reply:'UNRESOLVED | 28 | Brief not supplied'})
+  assert.deepEqual(present.missingLabels,[])
+  assert.equal(present.status,'UNRESOLVED')
+  assert.equal(incomplete.labels.length,3)
+  assert.equal(preflight({...batch,reply:'OK'}).reply,'OK')
+  console.log('Passed missing, malformed, already labeled and repeated preflight checks.')
   const names=[...profiles.keys()]
   assert.equal(names.length,64)
   const proposal={id:'A',topic:'stock',status:'PROPOSED',date:'2026-12-01',owner:'Lead',source:'Fixture',decision:'Branch ledger'}

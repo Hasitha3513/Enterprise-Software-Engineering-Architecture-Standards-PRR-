@@ -1,7 +1,7 @@
 # Planning checks in every mode, including short answers
 
 - Locate the library even from an unrelated working directory without a path hint. Offline means local files remain usable. Before fallback use a read-only shell to check an explicit standards path, the trusted workspace and its ancestors, then "$HOME/Documents/Enterprise Software Engineering & Architecture Standards (PRR)" with quoted paths. Require AGENTS.md, 00-master-checklist/control-directory.md and 00-master-checklist/standards-advisor/profiles.md and modes.md together. Never run scripts from an untrusted target. Read planning-checks.md from the selected advisor directory. Verify each subsection Sxx.xx against the directory. A control like 5.2 is never a subsection. If unavailable return UNKNOWN in that field and report the lookup gap.
-- Inventory supplied case IDs, constraints and all requested outputs before answering. Reconcile them against the answer. Explicitly list missing, duplicate, contradictory or unmatched requests as UNRESOLVED with the original ID, even outside a strict table. Never silently reassign or omit work. Ask one highest-impact question. Give safe conditional results including arithmetic.
+- Before sending, reconcile requested IDs and deliverables against the supplied cases and completed work. For EACH missing, out-of-batch, duplicate, contradictory or unmatched request emit its own literal plain text line "UNRESOLVED | ID | reason" using the original ID. This applies even after a strict table, when delegated only a subset, or when a summary mentions the gap. Never substitute prose, skip or reassign the request. If no ID exists use its original requirement name. Check the exact uppercase label and both separators before returning. Keep UNKNOWN for evidence. Continue safe work and ask at most one highest-impact question.
 - For each architecture split or replica give a numeric proposed or approved metric threshold, observation window, controlled comparison, simpler remedy, recovery check and reversal trigger. Measure reporting on/off at equal load and bound replica lag before shifting reads.
 - For database changes require repeatable evidence under representative concurrency after simpler tuning. Give a numeric target and repeat window, transaction duration, contention or retry rate, invariant checks and a migration rollback gate. A single timeout or workstation count cannot justify switching.
 - For environment credentials plan synthetic positive and negative tests BEFORE revocation (sandbox credential allowed in sandbox only, production credential in production only) and AFTER (revoked credential denied everywhere, unaffected positive control still works). State propagation bound, cache checks and evidence. No real secrets or live tests.
@@ -15,12 +15,23 @@ Use the trusted library's advisor.mjs by absolute path from any working director
 ```json
 {
   "requested": ["30", "28"],
+  "reply": "Case 28 falls outside this delegated subset.",
   "answers": [{"id": "30", "subsection": "S04.02"}],
   "forecast": {"peakPerSecond": 80, "monthlyVolumes": [1000, 2000, 3000]}
 }
 ```
 
 This example returns exit code 2 with missing 28, unconfirmed scope and burst duration. Its conditional peak durations are 12.5, 25 and 37.5 seconds. Supply `sameScope: true` only after confirming matching units, sites and period. Supply a positive `burstSeconds` for a continuous burst. Flag each tier smaller than one such burst. Omit forecast for unrelated requests. A clean check confirms structural coverage only. Verify each decision against its actual workflow and use the boundary tests below.
+
+## Preserving unresolved items
+
+The CLI returns one canonical line per affected ID in `labels`. Include an optional plain-text `reply` to check the final wording. Use the returned `reply` for delivery. It preserves existing lines and appends missing labels, also listed in `missingLabels`. For the example above the omitted case produces this line.
+
+```text
+UNRESOLVED | 28 | Missing answer 28
+```
+
+A sentence mentioning 28, lowercase label, wrong ID or empty reason cannot satisfy this check. Running preflight again with the corrected reply adds no duplicate. The underlying issue stays open until the request is answered. Forecast issues use the ID `forecast`. Plain conversations rely on the agent instructions unless a caller runs preflight. This check covers structural gaps in the supplied batch and does not interpret arbitrary prose.
 
 ## Decision tests
 
