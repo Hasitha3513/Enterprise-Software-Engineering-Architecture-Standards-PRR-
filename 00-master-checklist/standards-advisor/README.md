@@ -1,0 +1,74 @@
+# Enterprise Engineering Architect Agent
+
+Use **standards-advisor** in a Codex chat. It works on request. The agent interprets the project and writes recommendations. The local tools validate the catalog, assemble project files from reviewed input and compare selected files with explicit rules.
+
+[Upgrade report](validation-report.md) · [Agent definition](standards-advisor.toml) · [Instructions](../../AGENTS.md) · [64 profiles](profiles.md) · [12 modes and 47 capabilities](modes.md) · [Reference policy](references.md) · [125 controls](../control-directory.md)
+
+## Example requests
+
+> Use standards-advisor in DISCOVERY, ARCHITECT and STACK modes. මම branches තුනක් තියෙන supermarket එකකට internal POS එකක් හදනවා. Offline billing ඕනේ. මේක SaaS එකක් නෙවෙයි. මට අවශ්‍ය modules, stock conflicts, files සහ MVP tasks කියන්න.
+
+> Use standards-advisor in DATABASE and SECURITY modes. Review the booking service. Map authoritative writes, competing requests, role restrictions, data flows and a test for the final available room. Include a Mermaid ER diagram.
+
+> Use standards-advisor in PLANNER, COST, DOCUMENTATION and CHECKLIST modes. Build a project-specific planning pack and Excel copy in a fresh review folder for the current project. Include project AGENTS.md, diagrams, traceability, estimates and open decisions. Keep unresolved facts explicit.
+
+> Use standards-advisor in REVIEW, AUDIT and PRR modes. Compare the candidate with accepted ADRs, inspect drift, assess all controls and recommend a release decision with evidence. Do not edit files.
+
+## Setup
+
+Keep this repository at `~/Documents/Enterprise Software Engineering & Architecture Standards (PRR)` or tell the agent the actual standards root. For personal use install [standards-advisor.toml](standards-advisor.toml) in `~/.codex/agents/`. Compare any existing version before replacing it. Start a fresh chat. The repository copy and the personal definition are separate files. After an update verify both copies and the embedded fallback catalog. See [Codex custom agents](https://developers.openai.com/codex/subagents/).
+
+The main [PRR repository](https://github.com/Hasitha3513/Enterprise-Software-Engineering-Architecture-Standards-PRR-) is the reference for all projects. Consult [ERP](https://github.com/Hasitha3513/ERP-Standard) only for relevant workflows. [SaaS](https://github.com/Hasitha3513/SAAS-Standards) is off by default. Reassess it for every project. A single business can have multiple branches and a web application without selling software as a service.
+
+## Agent workflow for requested files
+
+1. Read the project and existing instructions, then the [mode playbook](modes.md). Use [examples/booking.json](examples/booking.json) as a format example only. Replace all fictional content. Never infer approvals or business facts from the example.
+2. Prepare a project manifest in an authorized private working area. Write actual recommendations, diagrams, decisions, tests and evidence requirements into the relevant fields. Never paste credentials or identifiable records. Resolve each control once. For a complete review supply a decision for every ID and record outstanding questions explicitly.
+3. Run the generator from this directory using an absolute manifest path and a new output directory in the target workspace. For an Excel request use the bundled Codex Node runtime. If unavailable, report what is missing and run the Markdown command separately. Keep the generated AGENTS.md inside the draft until adoption is requested.
+4. Inspect the generated artifacts. Verify links, project assumptions, profile selection, cost sources, Mermaid labels, scope totals and any copied approvals. Deliver only requested files. For a workbook-only request assemble in a temporary directory and copy only the verified workbook to a new target. Preserve previous reviews.
+5. At the next review, load the last approved context, compare project evidence and report changes since that revision. Preserve the previous snapshot. Carry forward dated decisions and add supersession links. No background monitoring or external storage is required.
+
+### Commands
+
+Use Node.js 22 or newer. Run from this directory. The example paths are relative to your current working directory.
+
+```sh
+node advisor.mjs verify
+node advisor.mjs profiles
+node test.mjs
+node advisor.mjs pack examples/booking.json ./review-packs/booking-v1
+node advisor.mjs drift examples/booking.json ./review-packs/booking-v1
+```
+
+The Excel option uses the master workbook and the Codex desktop runtime with @oai/artifact-tool. The following commands target its Linux installation.
+
+```sh
+NODE="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node"
+"$NODE" test.mjs --excel
+"$NODE" advisor.mjs pack examples/booking.json ./review-packs/booking-v2 --excel
+```
+
+### Manifest fields
+
+| Key | Content |
+| --- | --- |
+| name, brief, profiles | Project name, facts and exact profile names from the profiles command. The first is primary. |
+| references | Independent erp and saas objects with a Boolean use flag and a reason. An omitted flag group leaves the source off. This records an advisor decision and performs no network access. |
+| scope | Groups with ids as strings, scope, reason, owner for NOW or LATER and a trigger for LATER or N/A. Omitted controls become CONFIRM. Unknown and repeated IDs are rejected. |
+| instructions | Project-specific rules, allowed commands, boundaries, forbidden patterns and definition of done in Markdown. |
+| documents | Optional Markdown by supported key. Provide original content for each requested deliverable. Mermaid diagrams belong in fenced mermaid blocks. |
+| trace | Rows with requirement, module, controls, test, expected and optional evidence. Generated test results start UNKNOWN. |
+| memory | Dated Markdown for approved-decisions, technology-constraints, known-risks, current-progress and pending-decisions. The sixth record is the generated project profile. |
+| baseline | Reviewed file rules with decision, project-relative path, kind (contains or excludes) and expected literal. Avoid sensitive files. |
+
+Document keys are grouped by destination.
+
+- **Requirements** — requirements, functional, quality, rules. The trace array produces the traceability matrix.
+- **Architecture** — architecture, stack, modules, decisions, diagrams.
+- **Database and security** — schema, erd, threats, permissions.
+- **Planning** — roadmap, milestones, tasks, cost.
+- **Readiness** — tests, risks, release, recovery. The complete scope register is always generated.
+
+The generator packages advisor-authored content. It does not infer project facts from JSON, run application code or certify results. The drift command tests literal assertions and prints MATCH, REVIEW or UNKNOWN. Investigate findings against the approved design before reporting architectural violations. The full REVIEW mode also inspects semantic changes that a string check cannot establish.
+
+The Excel copy retains the 125 source rows. Scope decisions appear in column N. NOW and CONFIRM remain Pending, while Later and N/A are excluded from progress. Do not remove unresolved checks to improve the percentage.

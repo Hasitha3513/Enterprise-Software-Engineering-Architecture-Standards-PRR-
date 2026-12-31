@@ -1,0 +1,15 @@
+අලුත් System එකක් හදනකොට
+
+
+Use the standards-advisor agent.
+
+Mama multi-branch supermarket POS system ekak
+hadanna yanawa.
+
+Offline billing, inventory, barcode scanning,
+supplier management, accounting saha online
+orders support karanna ona.
+
+AGENTS.md anuwa system eka analyze karala,
+architecture, technology stack, required files,
+checklist items saha implementation roadmap eka denna.

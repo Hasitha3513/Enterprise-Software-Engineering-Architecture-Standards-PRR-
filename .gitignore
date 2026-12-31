@@ -1,0 +1,9 @@
+# Private project reviews and local runtime artifacts
+review-packs/
+project-context/
+*.inspect.ndjson
+~$*.xlsx
+.env
+.env.*
+node_modules/
+.DS_Store

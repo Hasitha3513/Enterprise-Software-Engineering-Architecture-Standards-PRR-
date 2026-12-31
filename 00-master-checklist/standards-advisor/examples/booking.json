@@ -1,0 +1,94 @@
+{
+  "name": "Room reservation pilot",
+  "brief": "One hotel operates an internal booking desk with a shared database. Staff can reserve rooms. No card processing or AI. Synthetic data only in this prototype.",
+  "profiles": [
+    "Booking and reservation systems",
+    "PMS"
+  ],
+  "references": {
+    "erp": {
+      "use": false,
+      "reason": "No ERP boundary in this pilot"
+    },
+    "saas": {
+      "use": false,
+      "reason": "One hotel runs its own installation"
+    }
+  },
+  "scope": [
+    {
+      "scope": "NOW",
+      "ids": [
+        "1.1",
+        "N001",
+        "1.3"
+      ],
+      "reason": "Model the reservation and its owner",
+      "owner": "Service lead"
+    },
+    {
+      "scope": "NOW",
+      "ids": [
+        "5.2",
+        "4.3"
+      ],
+      "reason": "Concurrent writes and retried submissions",
+      "owner": "Booking team"
+    },
+    {
+      "scope": "LATER",
+      "ids": [
+        "N035"
+      ],
+      "reason": "Synthetic prototype",
+      "trigger": "Before live bookings",
+      "owner": "Operations"
+    },
+    {
+      "scope": "N/A",
+      "ids": [
+        "N025",
+        "13.1",
+        "13.2",
+        "13.3",
+        "N016"
+      ],
+      "reason": "No card or AI flows",
+      "trigger": "Card or model integration"
+    }
+  ],
+  "instructions": "Keep room allocation inside the booking boundary. Reuse the operation ID on retry. Test concurrent reservations before accepting a change. Build commands are unconfirmed.",
+  "memory": {
+    "approved-decisions": "Example ADR-01 accepted for this fixture only. A room can have at most one active booking per night.",
+    "pending-decisions": "Confirm whether reservations can be moved between rooms."
+  },
+  "trace": [
+    {
+      "requirement": "R1 One room per night",
+      "module": "Booking",
+      "controls": [
+        "5.2",
+        "4.3"
+      ],
+      "test": "T1 Race two requests then retry the winner",
+      "expected": "One allocation and one confirmation"
+    }
+  ],
+  "documents": {
+    "requirements": "R1. Staff can allocate one available room per night. A losing request receives a conflict.",
+    "architecture": "One booking module owns the room-night allocation. The desk uses a single transaction for each reservation.",
+    "diagrams": "```mermaid\nsequenceDiagram\n  Desk->>Booking: Reserve room with operation ID\n  Booking->>Store: Claim unique room and night\n  Store-->>Booking: Commit or conflict\n  Booking-->>Desk: Confirmation or alternative\n```",
+    "schema": "RoomNight has a unique key on room ID and local night. Store the operation identity with the reservation.",
+    "erd": "```mermaid\nerDiagram\n  RESERVATION ||--|{ ROOM_NIGHT : allocates\n```",
+    "tests": "T1. Race two staff requests against the last available room. Assert one committed booking and a stable response to retry.",
+    "roadmap": "First validate R1 with synthetic data. Before live use resolve privacy, access and recovery scope."
+  },
+  "baseline": [
+    {
+      "decision": "ADR-01",
+      "path": "docs/database/schema-design.md",
+      "kind": "contains",
+      "expected": "unique key on room ID and local night"
+    }
+  ]
+}

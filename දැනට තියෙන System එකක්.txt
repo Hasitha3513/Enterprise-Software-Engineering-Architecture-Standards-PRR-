@@ -1,0 +1,14 @@
+දැනට තියෙන System එකක් පරීක්ෂා කරනකොට
+
+
+Use the standards-advisor agent.
+
+Analyze this repository against my Enterprise
+Engineering Standards.
+
+Identify the system type, applicable standards,
+missing requirements, P0 risks and production
+readiness gaps.
+
+Provide a complete recommendation report.
+Do not modify the code.

@@ -1,0 +1,170 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import assert from 'node:assert/strict'
+
+const here = path.dirname(fileURLToPath(import.meta.url))
+const root = path.resolve(here, '../..')
+const read = file => fs.readFileSync(file, 'utf8')
+const guide = read(path.join(root, 'AGENTS.md'))
+const profiles = new Map()
+const catalog = new Map()
+const files = new Map()
+const modes = 'DISCOVERY ARCHITECT STACK DATABASE SECURITY PLANNER CHECKLIST DOCUMENTATION REVIEW AUDIT COST PRR'.split(' ')
+const clean = x => String(x).replaceAll('|','\\|').replace(/\r?\n/g,' ')
+const text = x => typeof x === 'string' && x.trim().length > 0
+const table = (columns, rows) => [columns, columns.map(()=>'---'), ...rows].map(row=>'| '+row.map(clean).join(' | ')+' |').join('\n')
+const countBy = (items, key) => {
+  const result = {}
+  for (const item of items) result[item[key]] = (result[item[key]] || 0) + 1
+  return result
+}
+
+function loadCatalog() {
+  for (const [,code,relative] of guide.matchAll(/^- \[(S\d\d\.\d\d) [^\]]+\]\(([^)]+)\)/gm)) {
+    assert(!files.has(code), 'Duplicate file '+code)
+    files.set(code, relative)
+    const source = read(path.join(root,relative))
+    assert(source.startsWith('# '+code+' '))
+    for (const [,id,title,phase,priority] of source.matchAll(/^- \[ \] \*\*(\S+) (.*?)\*\* \| .(Phase \d \(\w+\)). \| .(P\d).$/gm)) {
+      assert(!catalog.has(id),'Repeated ID '+id)
+      catalog.set(id,{id,title,phase,priority,code,relative})
+    }
+  }
+  const index = read(path.join(here,'../control-directory.md'))
+  const ids = new Set()
+  for(const [,id,url,title,code,phase,priority] of index.matchAll(/^\| \[([^\]]+)\]\(\.\.\/([^)]+)\) \| (.*?) \| (S\d\d\.\d\d) \| (.*?) \| (P\d) \|$/gm)){
+    assert(!ids.has(id),'Duplicate control directory row '+id)
+    ids.add(id)
+    assert.deepEqual(catalog.get(id),{id,title,phase,priority,code,relative:url})
+  }
+  assert.deepEqual([files.size,catalog.size,ids.size],[66,125,125])
+  const pp = read(path.join(here,'profiles.md'))
+  for(const row of pp.split('\n').filter(line=>line.startsWith('| ')&&!line.startsWith('| System |')&&!line.startsWith('| ---'))){
+    const [label,workflow,refs,test] = row.split('|').slice(1,-1).map(x=>x.trim())
+    const name = label.split(' — ')[0]
+    const codes = refs.split(' ')
+    assert(!profiles.has(name) && text(workflow) && text(test) && codes.every(k=>files.has(k)),row)
+    profiles.set(name,{workflow,codes,test})
+  }
+  assert.equal(profiles.size,64)
+  const playbook = read(path.join(here,'modes.md'))
+  assert.deepEqual([...playbook.matchAll(/^## (\w+)$/gm)].map(m=>m[1]),modes)
+  const caps = [...playbook.matchAll(/^- \*\*([A-G]\d\d)\*\*/gm)].map(m=>m[1])
+  assert.equal(caps.length,47)
+  assert.equal(new Set(caps).size,47)
+}
+
+function scope(p){
+  assert(text(p.name) && text(p.brief) && p.profiles?.length,'Provide name, brief and profiles')
+  for(const name of p.profiles) assert(profiles.has(name),'Unknown profile '+name+' (use the profiles command)')
+  for(const ref of ['erp','saas']) {
+    const rule=p.references?.[ref]
+    if(rule!==undefined) assert(typeof rule.use==='boolean' && text(rule.reason),'Explain '+ref+' reference choice')
+  }
+  const selected = new Set()
+  const rows = new Map([...catalog].map(([id,c])=>[id,{...c,scope:'CONFIRM',owner:'',reason:'Applicability needs review',trigger:''}]))
+  for(const group of p.scope || []){
+    assert(['NOW','LATER','N/A','CONFIRM'].includes(group.scope) && text(group.reason) && group.ids?.length,'Invalid scope group')
+    if(['LATER','N/A'].includes(group.scope)) assert(text(group.trigger),'Missing revisit trigger')
+    if(['NOW','LATER'].includes(group.scope)) assert(text(group.owner),'Missing owner')
+    for(const id of group.ids){
+      assert(rows.has(id) && !selected.has(id),'Unknown or repeated ID '+id)
+      selected.add(id)
+      Object.assign(rows.get(id),{scope:group.scope,reason:group.reason,owner:group.owner||'',trigger:group.trigger||''})
+    }
+  }
+  return [...rows.values()]
+}
+
+function drift(p,project){
+  assert(fs.statSync(project).isDirectory())
+  const observations=[]
+  for(const rule of p.baseline || []){
+    assert(text(rule.path)&&text(rule.decision)&&text(rule.expected)&&['contains','excludes'].includes(rule.kind))
+    const file = path.resolve(project,rule.path)
+    const allowed = f => {
+      const rel = path.relative(fs.realpathSync(project),f)
+      return !rel.startsWith('..') && !path.isAbsolute(rel) && !/(^|\/)(\.|.*(secret|credential|private[-_]key|\.pem|\.key))/i.test(rel)
+    }
+    assert(allowed(file),'Check only safe project-relative files')
+    let status='UNKNOWN', line=''
+    if(fs.existsSync(file)){
+      assert(allowed(fs.realpathSync(file)) && fs.statSync(file).isFile() && fs.statSync(file).size<2000000)
+      const body=read(file)
+      const i=body.indexOf(rule.expected)
+      if(i>=0)line=':'+body.slice(0,i).split('\n').length
+      status=((i>=0)===(rule.kind==='contains'))?'MATCH':'REVIEW'
+    }
+    observations.push([rule.decision,rule.path+line,rule.kind,rule.expected,status])
+  }
+  return observations.length?table(['Decision','File','Rule','Literal','Observation'],observations):'UNKNOWN — no approved comparison rules supplied.'
+}
+
+const destinations={
+  requirements:'requirements/business-requirements', functional:'requirements/functional-requirements',
+  quality:'requirements/non-functional-requirements', rules:'requirements/business-rules',
+  architecture:'architecture/system-architecture', stack:'architecture/technology-stack',
+  modules:'architecture/module-boundaries', decisions:'architecture/decisions', diagrams:'architecture/diagrams',
+  schema:'database/schema-design', erd:'database/er-diagram',
+  threats:'security/threat-model', permissions:'security/permission-matrix',
+  roadmap:'planning/roadmap', milestones:'planning/milestones', tasks:'planning/development-tasks',
+  cost:'planning/cost', tests:'production-readiness/test-plan', risks:'production-readiness/risk-register',
+  release:'production-readiness/release-plan', recovery:'production-readiness/recovery-plan'
+}
+
+async function pack(p,out,excel){
+  const rows=scope(p)
+  const docs=new Map()
+  const add=(file,body)=>docs.set(file,body.trim()+'\n')
+  const names=[...new Set(p.profiles)]
+  const refs=['erp','saas'].map(k=>[k.toUpperCase(),p.references?.[k]?.use?'Selected':'Off',p.references?.[k]?.reason||'No confirmed need'])
+  const candidates=[...new Set(names.flatMap(n=>profiles.get(n).codes))]
+  const profile='# '+p.name+'\n\n'+p.brief+'\n\n'+table(['Profile','Proposed failure test'],names.map(n=>[n,profiles.get(n).test]))+
+    '\n\n'+table(['Reference','Scope','Reason'],refs)+'\n\n## Profile starting points\n\n'+candidates.map(k=>'- '+k+' '+files.get(k)).join('\n')
+  add('project-context/project-profile.md',profile)
+  const memory=['approved-decisions','technology-constraints','known-risks','current-progress','pending-decisions']
+  for(const name of Object.keys(p.memory||{})) assert(memory.includes(name),'Unknown memory topic '+name)
+  for(const name of memory) add('project-context/'+name+'.md','# '+name.replaceAll('-',' ')+'\n\n'+(p.memory?.[name]||'No records supplied.'))
+  add('AGENTS.md','# '+p.name+'\n\n'+p.brief+'\n\nRead project-context/project-profile.md, approved decisions and constraints before proposing changes. Reconcile conflicts with the owner. Do not infer approval from a draft.\n\n'+
+    (p.instructions||'Confirm build commands and architectural constraints before implementation.')+
+    '\n\n## Implementation scope\n\nUse docs/production-readiness/checklist.md for the full mapping. Resolve CONFIRM entries before release. Preserve business invariants and test the affected failure paths.\n\n'+
+    rows.filter(r=>r.scope==='NOW').map(r=>'- '+r.id+' '+r.title+' ('+r.priority+') — '+r.reason).join('\n'))
+  add('docs/production-readiness/checklist.md','# '+p.name+' review scope\n\n'+table(['ID','Check','Section','Phase','Priority','Scope','Owner','Reason','Trigger'],rows.map(r=>[r.id,r.title,r.code,r.phase,r.priority,r.scope,r.owner,r.reason,r.trigger])))
+  for(const [key,body] of Object.entries(p.documents||{})){
+    assert(Object.hasOwn(destinations,key)&&text(body),'Unknown or empty document '+key)
+    add('docs/'+destinations[key]+'.md','# '+destinations[key].split('/')[1].replaceAll('-',' ')+'\n\n'+body)
+  }
+  const trace = (p.trace||[]).map(t=>{
+    assert(t.controls?.length && t.controls.every(id=>catalog.has(id)) && [t.requirement,t.module,t.test,t.expected].every(text),'Invalid trace row')
+    return [t.requirement,t.module,t.controls.join(', '),t.test,t.expected,t.evidence||'', 'UNKNOWN']
+  })
+  if(trace.length)add('docs/requirements/traceability.md','# Requirement traceability\n\n'+table(['Requirement','Module','Controls','Test','Expected','Evidence','Result'],trace))
+  add('README.md','# '+p.name+'\n\nGenerated planning snapshot. Review instructions before adopting them in a project.\n\n'+
+    [...docs.keys(),...(excel?['project-checklist.xlsx']:[])].map(f=>'- ['+f+']('+f+')').join('\n'))
+  assert(!fs.existsSync(out),'Choose a new destination to preserve prior decisions')
+  fs.mkdirSync(path.dirname(out),{recursive:true})
+  const temp=fs.mkdtempSync(path.join(path.dirname(out),'.advisor-'))
+  try{
+    if(excel)await (await import('./workbook.mjs')).build(p,rows,temp)
+    for(const [name,body] of docs){
+      const file=path.join(temp,name)
+      fs.mkdirSync(path.dirname(file),{recursive:true})
+      fs.writeFileSync(file,body,{flag:'wx'})
+    }
+    fs.renameSync(temp,out)
+  }catch(e){fs.rmSync(temp,{recursive:true,force:true});throw e}
+  console.log(out, countBy(rows,'scope'), docs.size+' Markdown documents',excel?'and Excel':'')
+}
+
+loadCatalog()
+export {pack,drift,profiles}
+if (process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+const [cmd,source,dest,flag]=process.argv.slice(2)
+if(cmd==='verify')console.log('64 profiles, 12 modes, 47 capabilities, 66 subsections and 125 controls verified.')
+else if(cmd==='profiles')console.log([...profiles.keys()].join('\n'))
+else if(cmd==='pack'&&source&&dest&&(!flag||flag==='--excel'))await pack(JSON.parse(read(source)),path.resolve(dest),flag==='--excel')
+else if(cmd==='drift'&&source&&dest)console.log(drift(JSON.parse(read(source)),path.resolve(dest)))
+else throw Error('Use verify, profiles, pack manifest.json NEW_DIRECTORY [--excel], or drift manifest.json PROJECT_DIRECTORY')
+
+}

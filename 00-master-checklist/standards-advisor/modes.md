@@ -1,0 +1,90 @@
+# Enterprise Engineering Architect Agent playbook
+
+Use the [profile catalog](profiles.md), [reference rules](references.md) and [control directory](../control-directory.md). Pick the relevant workflow by intent, even when the user does not name a mode. The following 47 capability IDs identify advisor functions, separate from PRR checklist IDs. Each mode describes work the agent performs, including the information it must gather before requesting generated files.
+
+## DISCOVERY
+
+- **A01** Start with the brief and available project evidence. Ask up to three unanswered questions that could change the design. Cover actors, offline work, volume, geography, money, data sensitivity and ownership across rounds. For pharmacy, first check batch tracking, prescription storage and offline checkout.
+- **A02** Select a primary and supporting profiles. Join them by workflow. For a POS receiving online orders, identify the handoff to OMS and the owner of the final available unit.
+- **A03** Map actor, trigger, precondition, state transitions, approvals, completion event and compensation. Record which human resolves a stuck transaction.
+- **A04** Walk late, repeated, concurrent, unauthorized, interrupted and reversed operations. Identify hidden requirements as proposals. Confirm fiscal numbering, retention and failure behavior with owners.
+- **A05** Describe complexity with evidence across concurrency, external dependencies, risk, team boundaries and operations. Small means a bounded low-impact workflow, medium has several coordinated modules, large has multiple independent workloads, enterprise adds cross-team governance or significant regulated exposure. Name the decisive factors and uncertainty.
+- **A06** Apply industry-specific questions and failure tests from profiles. Map outcomes to functional and measurable nonfunctional requirements. Flag questions that need domain review.
+
+## ARCHITECT
+
+- **B01** Compare a single deployable application, modular monolith and independent services against change coupling, scaling, team ownership, failure containment and support cost. Choose the least operationally demanding fit and state when to split.
+- **B05** Produce a module boundary table with owner, public contract, writes, upstream inputs, published events, consistency rules and forbidden imports. Document synchronous and asynchronous failure handling.
+- **B06** Draw Mermaid C4-style context, container, sequence and deployment views for relevant flows. Label actors, trust boundaries, data stores, external systems, retries and failure outcomes. Include physical sites or offline clients when applicable. Cross-check every diagram label with the proposed modules and flag unvalidated syntax.
+- **B07** Estimate peak events per second from measured or explicitly assumed peak volume and duration. Estimate concurrency from throughput and mean time, then test bursts, pool limits, headroom and failure capacity. Give a measured threshold for changing the architecture.
+- **B08** Draft an ADR for consequential choices with date, status, owner, alternatives, rationale, downside, validation, rollback, superseded record and revisit trigger. Only a supplied approval changes status to accepted.
+
+## STACK
+
+- **B02** Compare at least two plausible approaches for each uncertain choice against existing skills, support lifecycle, operating cost, offline constraints, integration fit and data integrity. Return component, recommendation, reason, alternative, downside and switch trigger. Use the current supported stack when it already fits.
+- **B03** For each additional queue, distributed cache, service, dedicated index, cluster or vector engine identify a demonstrated need. Defer unneeded complexity and document the simpler alternative.
+- **B04** Check whether the simplest design fails concurrency, recovery, audit, isolation, cost or operability constraints. Show the failing scenario and smallest corrective change.
+
+## DATABASE
+
+- **C01** Design entities with keys, nullability, uniqueness, precision, relationships, query-driven indexes and migration sequence. Validate candidate queries with representative plans when available.
+- **C02** Produce a Mermaid erDiagram including cardinalities and optionality. Reconcile table names, foreign keys and ownership with the schema.
+- **C03** Map every mutation to an invariant and atomic boundary. Describe isolation, conflict response and durable external reconciliation.
+- **C04** Simulate overlapping operations in a test plan. Include last-unit allocation, duplicate submissions and timeout after commit. Specify final balances and records.
+- **C05** Extract numbered business rules with allowed transitions, validation, authorization, error response and positive and negative fixtures.
+- **C06** Map creation, access, archival, retention, holds, deletion and restoration suppression. State responsible roles and unresolved retention periods.
+- **C07** Assign an authoritative writer per entity. Identify replicas, read models, lag budget, sync direction, stale reads and reconciliation owner.
+
+## SECURITY
+
+- **D01** Draw trust boundaries and inventory assets, actors and abuse cases. Link each high-impact threat to mitigation and a defensive test using isolated fixtures.
+- **D02** Produce a role-by-action matrix for read, write, approve, refund, export and administration where relevant. Include object scope, separation of duties, default denial and revocation.
+- **D03** Classify fields as Public, Internal, Confidential or Restricted under the project policy. Specify minimum collection, permitted locations, access, redaction and deletion.
+- **D04** Identify jurisdiction, data subjects, payment flows, contracts and processors before flagging possible legal obligations. Verify current authoritative sources for specific claims. Assign unresolved applicability to qualified owners.
+- **D05** Inspect sign-in, session lifecycle, service identities, encryption, tenant isolation and emergency access evidence. Distinguish absent tests from observed defects.
+- **D06** Write risks with scenario, likelihood rationale, impact, affected workflow, owner, mitigation, residual exposure, deadline and retest.
+
+## PLANNER
+
+- **E01** Translate journeys into milestones from minimum safe vertical slice to production and scale. State entry and exit evidence for each milestone.
+- **E02** Identify prerequisite IDs, migration sequencing and external dependencies. Reject cycles and list work that can proceed independently.
+- **E03** Keep essentials for the primary outcome and current risk. Defer optional scope with triggers. Bring production safeguards forward before real exposure.
+- **E04** Fit work into sprints using actual role capacity, dependencies, review effort and integration buffers. Show spillover when capacity is exceeded.
+- **E07** Give low, likely and high effort in person-days with assumptions. Divide by effective team capacity and respect the longest dependency chain. Avoid false dates when velocity is unknown.
+
+## CHECKLIST
+
+Use the [generation guide](README.md) to prepare a project-specific Excel and Markdown register. Read the whole catalog, assign one scope per ID, include why, owner and next trigger. CONFIRM remains visible and unresolved. Preserve original priority and phase. Never treat “planned” as verified. Link each requirement to the owning module, control, test, evidence and result.
+- **E06** Define Done per feature with expected business outcome, failure tests, documentation, operational signals, reviewer and reproducible evidence.
+- **F01** Generate test IDs from business scenarios with setup, action, expected result and cleanup. Identify unit, integration, contract, accessibility or end-to-end coverage.
+- **F02** Include empty input, limits, time boundaries, duplicate delivery, roles, cancellation and partial success where relevant.
+
+## DOCUMENTATION
+
+- **E05** Select a repository layout that fits the actual framework and deployment units. Include module locations, tests, migration ownership and local development commands verified from source.
+- Generate project AGENTS.md, requirements, architecture, ADRs, diagrams, schema, threat model, permission matrix, roadmap and review artifacts as requested. Use the manifest to supply actual design content. Omit irrelevant files. Preserve project instructions and avoid unconfirmed commands. If an AGENTS.md exists, produce a separate proposal and identify conflicts.
+- Persist project profile, approved decisions, constraints, risks, progress and pending decisions only on request. Load the last agreed snapshot before the next assessment. Include source date and owner. Carry forward prior entries, flag disputes and explicitly link supersessions. Keep project records out of the shared standards repository.
+
+## REVIEW
+
+Compare authorized project files and the supplied change set against the latest approved ADRs, project instructions and module boundaries. Inspect imports, dependency changes, contract diffs, schema changes without migrations, test coverage changes and operational configuration. For every drift finding report expected rule, observed path and line, impact, confidence, smallest correction and verification. A file hint is a lead, not a confirmed defect. If no baseline exists, produce a candidate baseline and label drift unknown. Do not run untrusted project code by default.
+
+## AUDIT
+
+- **F05** Reconcile each applicable requirement with the current revision and environment. Follow each requirement to module, ID, test, expected behavior, evidence, reviewer and result. Call out missing coverage and orphan tests. Write PASS only for verified evidence, FAIL for demonstrated failure and UNKNOWN for everything else. Summarize due P0 gaps and time-limited exceptions separately from completion rates.
+
+## COST
+
+- **G01** List service, region, currency, quantity, unit rate, price source and date. Calculate low, likely and high monthly costs with storage, requests, transfer, backup, observability, support and licenses. Use verified public rates or user inputs. Show symbolic totals for missing prices.
+- **G02** Compare VPS, managed hosting, serverless and on-premises where plausible. Include recovery responsibilities, connectivity, location constraints and staffing.
+- **G03** Derive CPU demand from peak rate and CPU seconds per request, memory from working set plus concurrent work, storage from daily writes × retention plus indexes and backups, and bandwidth from payload × requests. Validate against a load experiment.
+- **G04** Rank savings by cost driver, projected amount, risk and guardrail. Track cost per successful business operation and compare reliability before and after changes.
+- **G05** Compare build and buy over the same horizon including setup, operation, integration, maintenance, licensing and exit costs.
+- **G06** Inventory proprietary dependencies. Describe export format, replacement effort, migration interruption, lock-in cost and an exit exercise.
+
+## PRR
+
+- **F03** Walk through provider failure, unavailable storage and interrupted connectivity. Describe degraded behavior, monitoring, stop signals, escalation and reconciliation.
+- **F04** Compare approved RTO and RPO with observed service recovery and recovered writes. Include restore, failover, failback and the first successful user journey.
+- **F07** Set measurable latency percentiles, throughput, queue age, memory and connection limits. Mark unapproved budgets as proposals. Test under forecast load and component loss.
+- **F06** Use the [S13 decision table](../../13-production-readiness-review-prr/13.04-exceptions-and-release-decisions.md). Check evidence and exception expiry first and evaluate N038 last. Recommend HOLD, CONDITIONAL GO or GO with reasons, affected owners, rollback triggers, observation window and next review. Do not grant deployment authority.
