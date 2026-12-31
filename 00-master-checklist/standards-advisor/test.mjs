@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
-import { pack, drift, profiles } from './advisor.mjs'
+import { pack, drift, profiles, preflight } from './advisor.mjs'
 import {validateSnapshot,describeClauses} from './continuity.mjs'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
@@ -18,6 +18,19 @@ async function run([cmd,src,folder,flag],bad=false){
 }
 function save(p){fs.writeFileSync(json,JSON.stringify(p))}
 try{
+  const rules=fs.readFileSync(path.join(here,'planning-checks.md'),'utf8').split('## Checking a batch')[0]
+  const agent=fs.readFileSync(path.join(here,'standards-advisor.toml'),'utf8')
+  const checks=rules.split('\n').filter(line=>line.startsWith('- '))
+  assert.equal(checks.length,7)
+  for(const check of checks) assert(agent.includes(check),'Agent is missing a planning check: '+check)
+  const forecast={peakPerSecond:80,monthlyVolumes:[1000,2000,3000],burstSeconds:10,sameScope:true}
+  const batch={requested:['30'],answers:[{id:'30',subsection:'S04.02'}],forecast}
+  assert.deepEqual(preflight(batch),{status:'CHECKED',issues:[],secondsAtPeak:[12.5,25,37.5]})
+  const incomplete=preflight({...batch,requested:['28','30','30'],answers:[...batch.answers,...batch.answers,{id:'31',subsection:'5.2'}]})
+  assert.deepEqual(incomplete.issues,['Duplicate request 30','Duplicate answer 30','Unexpected answer 31','Unknown subsection for 31','Missing answer 28'])
+  assert.equal(preflight({...batch,forecast:{...forecast,burstSeconds:25}}).issues.length,1)
+  assert.equal(preflight({...batch,forecast:{...forecast,sameScope:false,burstSeconds:undefined}}).issues.length,2)
+  assert.throws(()=>preflight({...batch,forecast:{...forecast,peakPerSecond:0}}))
   const names=[...profiles.keys()]
   assert.equal(names.length,64)
   const proposal={id:'A',topic:'stock',status:'PROPOSED',date:'2026-12-01',owner:'Lead',source:'Fixture',decision:'Branch ledger'}

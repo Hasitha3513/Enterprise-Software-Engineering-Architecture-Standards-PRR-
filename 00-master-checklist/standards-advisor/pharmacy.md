@@ -27,3 +27,12 @@ Walk dispatch, in-transit, partial receipt, discrepancy and cancellation states.
 | Offline reconciliation | 4.3, 5.2, N002, 10.4 | Lose connectivity after commit and replay twice. Expect one sale, stock deduction and tender entry. Restore a test snapshot without losing unacknowledged operations or resurrecting spent rights. |
 
 For a short answer select the most relevant probes. For a pharmacy risk assessment cover all rows with applicability, explicit exclusions and unresolved questions. Never turn a proposed test into a passing result.
+
+## Recall freshness during outages
+
+Record an approved policy owner, covered products, trusted time source, complete feed checkpoint and freshness limit T. With no approved policy, unknown freshness or broken time continuity, hold affected sales before tender. In a proposed conservative policy, age is measured from the last verified complete update, never from the last connection attempt.
+
+- Just below T, require all other eligibility, authority and lot checks. A known recall always blocks sale.
+- At T, above T, after clock rollback or after a feed gap, block affected sales. Simulate each boundary with fictional lots.
+- On reconnect, keep affected lots blocked during partial replay. Verify source, sequence and completeness, re-evaluate pending sales and reconcile affected movements. Require the designated owner's documented release before resumption. Keep recalled lots blocked.
+- Preserve the checkpoint, affected lot IDs, decisions and release evidence for the reviewer. Route professional and jurisdiction-specific rules to qualified owners.

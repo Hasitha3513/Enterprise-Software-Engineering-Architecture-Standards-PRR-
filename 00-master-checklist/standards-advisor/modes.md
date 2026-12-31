@@ -1,5 +1,7 @@
 # Enterprise Engineering Architect Agent playbook
 
+Apply the [planning checks](planning-checks.md) before returning any mode output. Report unresolved requests even in compact batches.
+
 Use the [profile catalog](profiles.md), [reference rules](references.md) and [control directory](../control-directory.md). Pick the relevant workflow by intent, even when the user does not name a mode. The following 47 capability IDs identify advisor functions, separate from PRR checklist IDs. Each mode describes work the agent performs, including the information it must gather before requesting generated files.
 
 ## DISCOVERY

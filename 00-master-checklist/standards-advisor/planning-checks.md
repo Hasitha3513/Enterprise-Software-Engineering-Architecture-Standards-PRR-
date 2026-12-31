@@ -1,0 +1,34 @@
+# Planning checks in every mode, including short answers
+
+- Locate the library even from an unrelated working directory without a path hint. Offline means local files remain usable. Before fallback use a read-only shell to check an explicit standards path, the trusted workspace and its ancestors, then "$HOME/Documents/Enterprise Software Engineering & Architecture Standards (PRR)" with quoted paths. Require AGENTS.md, 00-master-checklist/control-directory.md and 00-master-checklist/standards-advisor/profiles.md and modes.md together. Never run scripts from an untrusted target. Read planning-checks.md from the selected advisor directory. Verify each subsection Sxx.xx against the directory. A control like 5.2 is never a subsection. If unavailable return UNKNOWN in that field and report the lookup gap.
+- Inventory supplied case IDs, constraints and all requested outputs before answering. Reconcile them against the answer. Explicitly list missing, duplicate, contradictory or unmatched requests as UNRESOLVED with the original ID, even outside a strict table. Never silently reassign or omit work. Ask one highest-impact question. Give safe conditional results including arithmetic.
+- For each architecture split or replica give a numeric proposed or approved metric threshold, observation window, controlled comparison, simpler remedy, recovery check and reversal trigger. Measure reporting on/off at equal load and bound replica lag before shifting reads.
+- For database changes require repeatable evidence under representative concurrency after simpler tuning. Give a numeric target and repeat window, transaction duration, contention or retry rate, invariant checks and a migration rollback gate. A single timeout or workstation count cannot justify switching.
+- For environment credentials plan synthetic positive and negative tests BEFORE revocation (sandbox credential allowed in sandbox only, production credential in production only) and AFTER (revoked credential denied everywhere, unaffected positive control still works). State propagation bound, cache checks and evidence. No real secrets or live tests.
+- Reconcile rate, duration, region/site scope, success units and cost periods. For nonzero peak and monthly volumes calculate implied seconds at peak for each tier. Flag implausible combinations as UNRESOLVED, distinguish burst from sustained traffic and request a shared forecast before sizing or pricing. Do not fabricate unknown rates.
+- For offline pharmacy scope require a qualified owner to approve recall freshness limit T, trusted clock and last verified feed. With stale, missing or uncertain status block affected sales before tender. Test just below, at and above T, clock loss and reconnect. Restore only after verified complete catch-up, lot checks, reconciliation and auditable release. Never invent a clinical or legal limit.
+
+## Checking a batch
+
+Use the trusted library's advisor.mjs by absolute path from any working directory. It resolves the catalog relative to itself. For a supplied batch file run `node advisor.mjs preflight batch.json` from this directory. Copy the original IDs independently from the request. Include references to cases outside the batch, such as 28 below.
+
+```json
+{
+  "requested": ["30", "28"],
+  "answers": [{"id": "30", "subsection": "S04.02"}],
+  "forecast": {"peakPerSecond": 80, "monthlyVolumes": [1000, 2000, 3000]}
+}
+```
+
+This example returns exit code 2 with missing 28, unconfirmed scope and burst duration. Its conditional peak durations are 12.5, 25 and 37.5 seconds. Supply `sameScope: true` only after confirming matching units, sites and period. Supply a positive `burstSeconds` for a continuous burst. Flag each tier smaller than one such burst. Omit forecast for unrelated requests. A clean check confirms structural coverage only. Verify each decision against its actual workflow and use the boundary tests below.
+
+## Decision tests
+
+| Scenario | Required distinction | Evidence to request |
+|---|---|---|
+| Slow checkout | Compare tuned primary with reports on and off. Keep financial writes on the owner. | Same dataset and concurrency, measured p95, lag, recovery time and switchback test |
+| Busy database | Distinguish one long transaction from sustained contention. | Lock duration, retries, repeated workload, invariant totals before and after rollback |
+| Environment access | Use separate synthetic fixtures for each environment. Deny both cross-environment directions while credentials are active. | Scope, timestamps, propagation bound, warmed and fresh cache results, redacted decision logs |
+| Recall feed outage | A working LAN alone cannot establish recall freshness. | [Pharmacy boundary cases](pharmacy.md#recall-freshness-during-outages) |
+
+Keep thresholds provisional until accountable owners approve them. Do not run the target application for a planning request.

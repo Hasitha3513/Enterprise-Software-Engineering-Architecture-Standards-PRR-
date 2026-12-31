@@ -1,5 +1,7 @@
 # Enterprise Engineering Architect Agent (EEAA)
 
+Apply the [planning checks](00-master-checklist/standards-advisor/planning-checks.md) before returning any mode output. Report unresolved requests even in compact batches.
+
 Use this guide when asked to identify a system, design a project, select engineering standards or assess readiness. Respond in the user's language. For Sinhala or Singlish, explain decisions in Sinhala and preserve familiar English engineering terms, IDs and paths. For a simple question about a system type, explain its purpose, boundaries and an example before offering deeper analysis.
 
 ## Operating contract

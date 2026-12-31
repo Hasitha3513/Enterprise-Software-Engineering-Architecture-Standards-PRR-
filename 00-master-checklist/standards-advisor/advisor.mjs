@@ -56,6 +56,45 @@ function loadCatalog() {
   assert.equal(new Set(caps).size,47)
 }
 
+// Caller supplies original request IDs separately so a dropped response stays visible.
+export function preflight({requested, answers, forecast}) {
+  assert(Array.isArray(requested) && requested.length && requested.every(text), 'Expected request IDs')
+  assert(Array.isArray(answers), 'Expected answers')
+  const issues = []
+  const expected = new Set()
+  const seen = new Set()
+  for (const id of requested) {
+    if (expected.has(id)) issues.push('Duplicate request '+id)
+    expected.add(id)
+  }
+  for (const {id, subsection} of answers) {
+    assert(text(id), 'Expected answer ID')
+    if (!expected.has(id)) issues.push('Unexpected answer '+id)
+    if (seen.has(id)) issues.push('Duplicate answer '+id)
+    if (!files.has(subsection)) issues.push('Unknown subsection for '+id)
+    seen.add(id)
+  }
+  for (const id of expected) if (!seen.has(id)) issues.push('Missing answer '+id)
+  const secondsAtPeak = []
+  if (forecast !== undefined) {
+    const {peakPerSecond, monthlyVolumes, burstSeconds, sameScope} = forecast
+    assert(Number.isFinite(peakPerSecond) && peakPerSecond>0, 'Expected positive peak rate')
+    assert(Array.isArray(monthlyVolumes) && monthlyVolumes.length &&
+      monthlyVolumes.every(v=>Number.isFinite(v) && v>=0), 'Expected nonnegative monthly volumes')
+    if (sameScope !== true) issues.push('Confirm comparable operation, period and site scope')
+    if (burstSeconds === undefined) issues.push('Confirm burst duration')
+    else assert(Number.isFinite(burstSeconds) && burstSeconds>0, 'Expected positive burst duration')
+    for (const volume of monthlyVolumes) {
+      const seconds = volume / peakPerSecond
+      assert(Number.isFinite(seconds), 'Peak duration overflow')
+      secondsAtPeak.push(seconds)
+      if (sameScope === true && burstSeconds > seconds)
+        issues.push('One full burst exceeds monthly volume '+volume)
+    }
+  }
+  return {status: issues.length ? 'UNRESOLVED' : 'CHECKED', issues, secondsAtPeak}
+}
+
 function scope(p){
   assert(text(p.name) && text(p.brief) && p.profiles?.length,'Provide name, brief and profiles')
   for(const name of p.profiles) assert(profiles.has(name),'Unknown profile '+name+' (use the profiles command)')
@@ -174,6 +213,11 @@ export {pack,drift,profiles}
 if (process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
 const [cmd,source,dest,flag]=process.argv.slice(2)
 if(cmd==='verify')console.log('64 profiles, 12 modes, 47 capabilities, 66 subsections and 125 controls verified.')
+else if(cmd==='preflight' && source && !dest){
+  const result=preflight(JSON.parse(read(source)))
+  console.log(JSON.stringify(result,null,2))
+  if(result.issues.length) process.exitCode=2
+}
 else if(cmd==='resume'&&source&&dest&&flag){
   const prior=process.argv[6]
   console.log(JSON.stringify(validateSnapshot(JSON.parse(read(source)),dest,flag,prior?JSON.parse(read(prior)):undefined),null,2))
@@ -181,6 +225,6 @@ else if(cmd==='resume'&&source&&dest&&flag){
 else if(cmd==='profiles')console.log([...profiles.keys()].join('\n'))
 else if(cmd==='pack'&&source&&dest&&(!flag||flag==='--excel'))await pack(JSON.parse(read(source)),path.resolve(dest),flag==='--excel')
 else if(cmd==='drift'&&source&&dest)console.log(drift(JSON.parse(read(source)),path.resolve(dest)))
-else throw Error('Use verify, profiles, resume decisions.json PROJECT ENV [prior.json], pack manifest.json NEW_DIRECTORY [--excel], or drift manifest.json PROJECT_DIRECTORY')
+else throw Error('Use verify, profiles, preflight batch.json, resume decisions.json PROJECT ENV [prior.json], pack manifest.json NEW_DIRECTORY [--excel], or drift manifest.json PROJECT_DIRECTORY')
 
 }
