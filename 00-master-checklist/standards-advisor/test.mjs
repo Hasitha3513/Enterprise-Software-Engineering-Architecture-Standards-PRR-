@@ -100,10 +100,11 @@ try{
   const playbook=fs.readFileSync(path.join(here,'modes.md'),'utf8')
   const rootGuide=fs.readFileSync(path.join(here,'../../AGENTS.md'),'utf8')
   const pharmacy=fs.readFileSync(path.join(here,'pharmacy.md'),'utf8')
-  for(const topic of ['Technology neutrality','Requirements before topology','Evidence before thresholds']){
+  for(const topic of ['Calendar date ranges','Technology neutrality','Requirements before topology','Evidence before thresholds']){
     const line=playbook.split('\n').find(l=>l.startsWith('- '+topic+'.'))
     assert(line && agent.includes(line) && rootGuide.includes(line),'Decision rule drift: '+topic)
   }
+  assert.match(pharmacy,/Including today uses days 0–29.*Excluding today uses days 1–30.*31 dates/)
   assert.match(pharmacy,/whether checkout must continue[^\n]+Only when continued checkout is required, ask about LAN/)
   assert.doesNotMatch(agent,/give a numeric proposed or approved|Give a numeric target and repeat window|Without a baseline compare two viable/)
   console.log('Checked consistency of technology, outage discovery and threshold guidance.')

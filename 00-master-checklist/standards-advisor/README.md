@@ -4,7 +4,7 @@ Use **standards-advisor** in Codex from your target project. Ask for implementat
 
 [Full-stack report](full-stack-report.md) · [Original advisor report](validation-report.md) · [Agent definition](standards-advisor.toml) · [Instructions](../../AGENTS.md) · [64 profiles](profiles.md) · [32 modes and 47 advisory capabilities](modes.md) · [Reference policy](references.md) · [125 controls](../control-directory.md)
 
-See the [five-branch pharmacy live retest](pharmacy-simplicity/README.md) for technology neutrality, outage discovery and performance targets.
+See the [expiry date boundary retest](pharmacy-date-retest.md) and the [five-branch pharmacy live retest](pharmacy-simplicity/README.md) for technology neutrality, outage discovery and performance targets.
 
 See the [256,000-decision assessment](assessment/README.md) for the current agent and [scope and evidence safeguards](safeguards.md) for the revised input requirements.
 
