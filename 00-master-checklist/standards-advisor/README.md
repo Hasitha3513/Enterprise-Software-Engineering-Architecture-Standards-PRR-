@@ -4,6 +4,8 @@ Use **standards-advisor** in Codex from your target project. Ask for implementat
 
 [Full-stack report](full-stack-report.md) · [Original advisor report](validation-report.md) · [Agent definition](standards-advisor.toml) · [Instructions](../../AGENTS.md) · [64 profiles](profiles.md) · [32 modes and 47 advisory capabilities](modes.md) · [Reference policy](references.md) · [125 controls](../control-directory.md)
 
+See the [five-branch pharmacy live retest](pharmacy-simplicity/README.md) for technology neutrality, outage discovery and performance targets.
+
 See the [256,000-decision assessment](assessment/README.md) for the current agent and [scope and evidence safeguards](safeguards.md) for the revised input requirements.
 
 The [64 × 125 applicability report](control-matrix/README.md) covers all 8,000 scope decisions, stack choices and release rehearsals.
@@ -18,7 +20,7 @@ Start with the [20 development features](development/README.md), [workflow](deve
 
 The Node CLI is a local guide and evidence validator. It never interprets a request as permission to operate a target. Use the agent itself for natural language routing and changes. Start a fresh session after installing an updated personal definition.
 
-For a complete project checklist request explicit scope for every ID and set `fullScope` to true in a pack manifest. This validates coverage before export. An explicit CONFIRM is outstanding work. When a team has no supported stack, compare storage choices independently of web frameworks and record a deciding constraint or test.
+For a complete project checklist request explicit scope for every ID and set `fullScope` to true in a pack manifest. This validates coverage before export. An explicit CONFIRM is outstanding work. When the stack is unknown, describe the required capabilities first. Leave the engine open until constraints distinguish candidates or the user requests a comparison. Compare storage independently of web frameworks.
 
 ## Example requests
 

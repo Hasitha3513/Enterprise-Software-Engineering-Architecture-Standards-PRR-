@@ -97,6 +97,16 @@ try{
   const shared=fullStackRules.split('\n').filter(line=>line.startsWith('- '))
   assert.equal(shared.length,3)
   for(const rule of shared) assert(agent.includes(rule))
+  const playbook=fs.readFileSync(path.join(here,'modes.md'),'utf8')
+  const rootGuide=fs.readFileSync(path.join(here,'../../AGENTS.md'),'utf8')
+  const pharmacy=fs.readFileSync(path.join(here,'pharmacy.md'),'utf8')
+  for(const topic of ['Technology neutrality','Requirements before topology','Evidence before thresholds']){
+    const line=playbook.split('\n').find(l=>l.startsWith('- '+topic+'.'))
+    assert(line && agent.includes(line) && rootGuide.includes(line),'Decision rule drift: '+topic)
+  }
+  assert.match(pharmacy,/whether checkout must continue[^\n]+Only when continued checkout is required, ask about LAN/)
+  assert.doesNotMatch(agent,/give a numeric proposed or approved|Give a numeric target and repeat window|Without a baseline compare two viable/)
+  console.log('Checked consistency of technology, outage discovery and threshold guidance.')
   const names=[...profiles.keys()]
   assert.equal(names.length,64)
   const proposal={id:'A',topic:'stock',status:'PROPOSED',date:'2026-12-01',owner:'Lead',source:'Fixture',decision:'Branch ledger'}

@@ -4,7 +4,7 @@ Use this supplement alongside Pharmacy management, POS, WMS and the purchasing b
 
 ## Interview path
 
-For offline sales resolve the most important unknown first. Ask about LAN availability, then on a subsequent turn about simultaneous counters if unknown. After topology, work through the allowed offline scope, identity expiry, data freshness policy, prescription scope, tender types and return authority one fact at a time. Skip supplied facts and reorder by risk. If both network paths are already known to fail, address the last-unit constraint before asking anything else.
+For new branch designs, first establish whether checkout must continue during an internet outage. If unspecified, ask only whether the business requires it. A branch count says nothing about outage tolerance. If checkout can pause, keep the online writer and skip offline questions. Only when continued checkout is required, ask about LAN availability, then on a subsequent turn about simultaneous counters if unknown. After topology, work through the allowed offline scope, identity expiry, data freshness policy, prescription scope, tender types and return authority one fact at a time. Skip supplied facts and reorder by risk. If both network paths are already known to fail, address the last-unit constraint before asking anything else.
 
 ## Inventory authority
 
